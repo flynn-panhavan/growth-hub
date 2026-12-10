@@ -4,8 +4,8 @@ const DEFAULT_SITES = ['tryhackme.com', 'hackthebox.com', 'letsdefend.io', 'neta
 const el = (t) => (t ? (t.accum || 0) + (t.status === 'running' ? Date.now() - t.startedAt : 0) : 0);
 
 async function badge() {
-  const { timer } = await chrome.storage.local.get('timer');
-  if (!timer) { chrome.action.setBadgeText({ text: '' }); return; }
+  const { timer, badge: show } = await chrome.storage.local.get(['timer', 'badge']);
+  if (!timer || show === false) { chrome.action.setBadgeText({ text: '' }); return; }
   const paused = timer.status === 'paused';
   chrome.action.setBadgeText({ text: paused ? 'II' : Math.floor(el(timer) / 60000) + 'm' });
   chrome.action.setBadgeBackgroundColor({ color: paused ? '#8f4d04' : '#2f6f53' });
@@ -20,8 +20,20 @@ chrome.runtime.onInstalled.addListener(async () => {
 });
 chrome.runtime.onStartup.addListener(() => { setup(); badge(); });
 chrome.alarms.onAlarm.addListener((a) => { if (a.name === 'tick') badge(); });
-chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && c.timer) badge(); });
+chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && (c.timer || c.badge)) badge(); });
 setup(); badge();
+
+// ---- Keyboard shortcut: start (last used site), pause or resume ----
+chrome.commands.onCommand.addListener(async (cmd) => {
+  if (cmd !== 'toggle-timer') return;
+  const { timer, lastSite, sites = [] } = await chrome.storage.local.get(['timer', 'lastSite', 'sites']);
+  const now = Date.now();
+  if (!timer) {
+    const site = sites.includes(lastSite) ? lastSite : sites[0];
+    if (site) await chrome.storage.local.set({ timer: { site, status: 'running', startedAt: now, accum: 0 }, lastSite: site });
+  } else if (timer.status === 'running') await chrome.storage.local.set({ timer: { ...timer, status: 'paused', accum: el(timer), startedAt: null } });
+  else await chrome.storage.local.set({ timer: { ...timer, status: 'running', startedAt: now } });
+});
 
 // ---- Send to Growth Hub (runs here so it finishes even if the popup closes) ----
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
