@@ -124,23 +124,22 @@ $('goal').addEventListener('change', async () => {
 });
 $('send').onclick = send;
 
+// Sending runs in background.js so it finishes (and is confirmed) even if the popup closes.
+// Manual Send updates your open Growth Hub tab, or opens it if it is closed.
 async function send() {
   const { hub = '', daily = {} } = await chrome.storage.local.get(['hub', 'daily']);
   if (!hub) { msg('First open "Growth Hub address", paste the address, and click Save address.'); say('warn', 'Add your Growth Hub address first', 'Open Growth Hub address, paste it, and press Save address.'); return; }
-  const sessions = [], cutoff = Date.now() - 90 * 864e5;
-  for (const [date, doms] of Object.entries(daily)) if (new Date(date).getTime() >= cutoff)
-    for (const [domain, sec] of Object.entries(doms)) { const min = Math.round(sec / 60); if (min > 0) sessions.push({ id: `${date}:${domain}`, date, min, domain }); }
-  if (!sessions.length) { msg('Nothing saved yet. Press Stop and save first.'); say('warn', 'Nothing to send yet', 'Press Stop and save first.'); return; }
-  let bin = ''; new TextEncoder().encode(JSON.stringify(sessions)).forEach((b) => { bin += String.fromCharCode(b); });
-  const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  try { const u = new URL(hub); u.hash = 'sync=' + b64; await chrome.tabs.create({ url: u.href }); msg('Opened Growth Hub with your study time.'); say('ok', 'Sent to Growth Hub', sessions.length + (sessions.length === 1 ? ' entry' : ' entries') + ' opened in a new tab.'); }
-  catch (e) { msg('Could not open Growth Hub: ' + e.message); say('danger', 'Could not open Growth Hub', e.message); }
+  const has = Object.values(daily).some((doms) => Object.values(doms).some((sec) => Math.round(sec / 60) > 0));
+  if (!has) { msg('Nothing saved yet. Press Stop and save first.'); say('warn', 'Nothing to send yet', 'Press Stop and save first.'); return; }
+  msg(''); $('send').disabled = true;
+  chrome.runtime.sendMessage({ type: 'send', mode: 'open' });
 }
 render();
 
 // Toast when the background send finishes (the popup may still be open).
 let lastToastedSend = 0;
 chrome.storage.onChanged.addListener((c, area) => {
+  if (area === 'local' && c.lastSend) render();
   const n = area === 'local' && c.lastSend && c.lastSend.newValue;
   if (!n || n.state === 'sending' || n.t === lastToastedSend) return;
   lastToastedSend = n.t;

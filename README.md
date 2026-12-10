@@ -4,6 +4,8 @@ A personal study and career dashboard, paired with a Chrome extension that times
 
 Built for self-learners (cybersecurity, English, and similar) who want one place to see study time, daily focus, job applications, certificates and CV readiness.
 
+![Growth Hub settings page](docs/screenshots/local-mode.png)
+
 ## Features
 
 **Dashboard (`web/`)**
@@ -43,13 +45,13 @@ Built for self-learners (cybersecurity, English, and similar) who want one place
 
 ## Tech stack
 
-| Area          | Technology                                                           |
-| ------------- | -------------------------------------------------------------------- |
-| Frontend      | HTML, CSS, vanilla JavaScript                                        |
-| Theme         | Soft Glass (bundled, works offline: fonts and Font Awesome included) |
-| Auth and data | Firebase Authentication, Firebase Realtime Database                  |
-| Hosting       | Firebase Hosting (optional) or any static server                     |
-| Extension     | Chrome Manifest V3                                                   |
+| Area | Technology |
+|---|---|
+| Frontend | HTML, CSS, vanilla JavaScript |
+| Theme | Soft Glass (bundled, works offline: fonts and Font Awesome included) |
+| Auth and data | Firebase Authentication, Firebase Realtime Database |
+| Hosting | Firebase Hosting (optional) or any static server |
+| Extension | Chrome Manifest V3 |
 
 ## Project structure
 

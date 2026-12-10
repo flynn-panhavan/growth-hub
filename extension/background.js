@@ -11,7 +11,7 @@ async function badge() {
   chrome.action.setBadgeBackgroundColor({ color: paused ? '#8f4d04' : '#2f6f53' });
 }
 function setup() {
-  chrome.alarms.get('tick', (a) => { if (!a) chrome.alarms.create('tick', { periodInMinutes: 1 }); });
+  chrome.alarms.get('tick', (a) => { if (!a) chrome.alarms.create('tick', { periodInMinutes: 0.5 }); });
 }
 chrome.runtime.onInstalled.addListener(async () => {
   const { sites } = await chrome.storage.local.get('sites');
@@ -25,7 +25,14 @@ setup(); badge();
 
 // ---- Send to Growth Hub (runs here so it finishes even if the popup closes) ----
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const norm = (u) => { const x = String(u).split('#')[0].split('?')[0]; try { return decodeURI(x).toLowerCase(); } catch { return x.toLowerCase(); } };
+// Same page if origin and path match; "/" and "/index.html" and a trailing slash count as the same.
+const norm = (u) => {
+  try {
+    const x = new URL(String(u));
+    const path = decodeURI(x.pathname).toLowerCase().replace(/\/index\.html$/, '/').replace(/\/+$/, '');
+    return (x.protocol === 'file:' ? 'file://' : x.origin.toLowerCase()) + path;
+  } catch { return String(u).split('#')[0].split('?')[0].toLowerCase(); }
+};
 function b64(obj) {
   let bin = ''; new TextEncoder().encode(JSON.stringify(obj)).forEach((b) => { bin += String.fromCharCode(b); });
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

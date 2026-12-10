@@ -275,7 +275,7 @@ function importSessions(list,k){S.skip=S.skip||[];let n=0;const before=JSON.stri
  const a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;render()}
 window.addEventListener('message',e=>{const d=e.data;
  if(S&&e.source===window&&d&&['learnloop','growthhub-tracker'].includes(d.source)&&d.type==='sessions'&&Array.isArray(d.sessions))importSessions(d.sessions)});
-function hashSync(){const m=location.hash.match(/^#sync=([\w-]+)$/);if(!m)return;
+function hashSync(){const m=location.hash.match(/^#sync=([\w-]+)$/);if(!m||!S)return;
  try{const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));importSessions(Array.isArray(d)?d:d.s,d.k)}catch(e){}
  history.replaceState(null,'',location.pathname+location.search)}
 window.addEventListener('hashchange',hashSync);

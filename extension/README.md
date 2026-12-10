@@ -48,7 +48,7 @@ If the status says "Growth Hub did not confirm", refresh the dashboard page to l
 | Permission | Why |
 |---|---|
 | `storage` | Keep your timer, sites, daily totals and settings on your device |
-| `alarms` | Refresh the toolbar badge once a minute |
+| `alarms` | Refresh the toolbar badge twice a minute |
 | `tabs` | Find your open Growth Hub tab and read its title to confirm a send |
 
 ## Privacy
