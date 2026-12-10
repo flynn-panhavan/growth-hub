@@ -60,6 +60,7 @@ function dash(){
 
  const recent=panel('drecent','Recent study',`<div class="sg-rows">${S.logs.slice(0,4).map(l=>`<div class="sg-row"><span class="sg-icon-chip sm"><i class="fa-solid fa-${SRC_ICON[l.src]||'ellipsis'}" aria-hidden="true"></i></span><span class="t"><strong>${esc(l.src)}</strong><small class="sg-row-sub">${dayLabel(l.date)}${l.note?' · '+esc(l.note):''}</small></span><span class="sg-mono sg-row-val">${dur(l.min)}</span></div>`).join('')||empty('fa-inbox','No sessions yet. Log one in Study.')}</div>`,`<button type="button" class="sg-btn ghost sm" data-a="nav" data-i="study">See all</button>`);
  return`<div class="sg-page-head"><div><h1 class="sg-h1">${hi}${firstName()?', '+esc(firstName()):''}</h1><p class="sg-sub">${new Date().toLocaleDateString('en',{weekday:'long',month:'long',day:'numeric'})}</p></div></div>
+ <figure class="hub-motto"><i class="fa-solid fa-quote-left hub-motto-mark" aria-hidden="true"></i><blockquote>${esc(mottoText())}</blockquote><figcaption><i class="fa-solid ${S.quote&&S.quote.trim()?'fa-pen':'fa-bolt'}" aria-hidden="true"></i> ${S.quote&&S.quote.trim()?'Your motto':'Daily push'}</figcaption></figure>
  <div class="sg-grid main-side">
   <div class="sg-stack"><div class="sg-stats is-even cols-2">
    <div class="sg-metric"><div class="sg-metric-head"><span class="sg-icon-chip"><i class="fa-solid fa-fire" aria-hidden="true"></i></span><span class="sg-stat-label">Day streak</span></div><div class="sg-metric-value"><b>${sd}</b><span>${sd===1?'day':'days'}</span></div><span class="sg-stat-foot">Study or finish your one thing each day</span></div>
@@ -67,7 +68,7 @@ function dash(){
   </div>${hero}${tasks}</div>
   <div class="sg-stack">${weekP}${recent}
 ${next?`<section class="sg-card dash-cert"><span class="sg-icon-chip"><i class="fa-solid fa-certificate" aria-hidden="true"></i></span><div><span class="sg-cap">Next certificate</span><div class="sg-h3">${esc(next.name)}</div><span class="sg-small">${next.date?'Target '+dayLabel(next.date):'No target date yet'}</span>${next.date&&next.date<day()?' <span class="sg-badge warn">Overdue</span>':''}</div></section>`:''}
-   <figure class="hub-motto"><i class="fa-solid fa-quote-left hub-motto-mark" aria-hidden="true"></i><blockquote>${esc(mottoText())}</blockquote><figcaption><i class="fa-solid ${S.quote&&S.quote.trim()?'fa-pen':'fa-bolt'}" aria-hidden="true"></i> ${S.quote&&S.quote.trim()?'Your motto':'Daily push'}</figcaption></figure></div>
+</div>
  </div>`}
 
 function dayLabel(k){const t=day(),y=new Date();y.setDate(y.getDate()-1);
