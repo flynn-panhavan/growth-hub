@@ -13,7 +13,8 @@
     var e;
     if ((e = $("acct-local"))) e.hidden = !local;
     if ((e = $("acct-rows"))) e.hidden = local;
-    if ((e = $("signout-nav"))) e.hidden = local;
+    window.HUBACCT = { email: user ? user.email || "" : "", verified: local || !user ? null : !!user.emailVerified };
+    if (window.hubMenu) window.hubMenu();
     document.querySelectorAll("[data-cloud-only]").forEach(function (el) { el.hidden = local; });
     txt("set-storage-t", local ? "Stored in this browser only. Turn on sign-in to sync across devices." : "Saved to your account and synced across your devices.");
     if ((e = $("set-storage-b"))) { e.className = "sg-badge " + (local ? "warn" : "ok"); e.textContent = local ? "Local" : "Synced"; }
@@ -23,7 +24,9 @@
     }
     if (!user) return;
     txt("acct-email", user.email || "");
+    txt("set-email", user.email || "");
     var v = user.emailVerified;
+    if ((e = $("set-verified"))) { e.className = "sg-badge " + (v ? "ok" : "warn"); e.textContent = v ? "Verified" : "Not verified"; }
     if ((e = $("acct-verified"))) { e.className = "sg-badge " + (v ? "ok" : "warn"); e.textContent = v ? "Verified" : "Not verified"; }
     if ((e = $("acct-verify-btn"))) e.hidden = v;
     if ((e = $("verifybar"))) e.hidden = v;

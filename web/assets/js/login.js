@@ -45,6 +45,32 @@
     b.querySelector("i").className = "fa-solid " + (show ? "fa-eye-slash" : "fa-eye");
   });
 
+  // Caps Lock warning while a password field is focused
+  var CAPS = { "in-pw": "in-caps", "up-pw": "up-caps", "up-pw2": "up-caps2" };
+  function caps(e) {
+    var w = CAPS[e.target.id]; if (!w) return;
+    var on = e.type !== "blur" && !!(e.getModifierState && e.getModifierState("CapsLock"));
+    $(w).hidden = !on;
+    if (e.target.id === "in-pw") $("in-hint").hidden = on;
+  }
+  ["keydown", "keyup"].forEach(function (t) { document.addEventListener(t, caps); });
+  document.addEventListener("blur", caps, true);
+
+  // Strength bar (four segments) and hint on Create account
+  var COMMON = ["password", "12345678", "123456789", "qwertyui", "iloveyou", "11111111", "abcd1234", "password1"];
+  function strength(pw) {
+    if (!pw) return { l: 0, t: "Use 8 or more characters." };
+    if (pw.length < 8) { var n = 8 - pw.length; return { l: 0, t: n + " more " + (n === 1 ? "character" : "characters") + " needed." }; }
+    if (COMMON.indexOf(pw.toLowerCase()) >= 0) return { l: 1, t: "Weak. This is a very common password." };
+    var l = 1 + (pw.length >= 12 ? 1 : 0) + (/[a-z]/.test(pw) && /[A-Z]/.test(pw) ? 1 : 0) + (/[\d\W_]/.test(pw) ? 1 : 0);
+    var name = ["", "Weak", "Fair", "Good", "Strong"][l];
+    var tip = l === 4 ? "" : !/[\d\W_]/.test(pw) ? " Add a number or symbol." : !(/[a-z]/.test(pw) && /[A-Z]/.test(pw)) ? " Mix upper and lower case." : " Make it longer to strengthen it.";
+    return { l: l, t: name + "." + tip };
+  }
+  $("up-pw").addEventListener("input", function () {
+    var s = strength(this.value); $("pw-meter").dataset.l = String(s.l); $("pw-hint").textContent = s.t;
+  });
+
   if (!ok_) {
     $("setup-note").hidden = false;
     if (H.state === "offline") $("setup-note").querySelector("div").innerHTML = "<b>Could not load Firebase.</b> Check your internet connection and reload the page.";
@@ -80,7 +106,7 @@
 
   $("forgot").onclick = function () {
     var email = $("in-email").value.trim();
-    if (!okEmail(email)) { say("Type your email above first, then press Forgot your password."); toast("warn", "Enter your email first", "Type it in the email box, then press Forgot your password."); $("in-email").focus(); return; }
+    if (!okEmail(email)) { say("Type your email above first, then press Forgot password."); toast("warn", "Enter your email first", "Type it in the email box, then press Forgot password."); $("in-email").focus(); return; }
     var send = function () { return auth.sendPasswordResetEmail(email); };
     if (!window.SGS) { send().then(function () { say("If an account exists for " + email + ", we sent a link to reset the password.", true); }, fail); return; }
     window.SGS.act({ button: $("forgot"),

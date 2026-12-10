@@ -129,10 +129,11 @@ function study(){
   <form class="study-goal-form" data-f="goal"><div class="sg-field"><label for="gh">Target (hours per week)</label><input class="sg-input" id="gh" type="number" name="h" min="1" max="100" value="${S.goal}"></div><button class="sg-btn">Update</button></form></div>`);
  const mix=panel('mixtitle','Time by source',srcs.length?`<div class="sg-panel-body study-mix">${srcs.map(([k,m])=>`<div><div class="study-mix-h"><span><i class="fa-solid fa-${SRC_ICON[k]||'ellipsis'}" aria-hidden="true"></i> ${esc(k)}</span><span class="sg-mono">${dur(m)}</span></div>${bar(m/tot*100)}</div>`).join('')}</div>`:empty('fa-chart-pie','Sources appear here once you log a session.'),'<span class="sg-badge plain">7 days</span>');
  const backup=`<details class="sg-panel"><summary>Import from tracker (backup)</summary><div class="sg-panel-body"><p class="sg-small" style="margin:0 0 12px">Sessions normally sync automatically. If they do not, copy the data from the extension and paste it here.</p><form class="hub-form" data-f="imp"><textarea class="sg-input" name="j" rows="3" placeholder="Paste tracker data" aria-label="Tracker data" required></textarea><button class="sg-btn"><i class="fa-solid fa-file-import" aria-hidden="true"></i> Import</button></form></div></details>`;
- return`<div class="sg-page-head"><div><h1 class="sg-h1">Study</h1><p class="sg-sub">Track your sessions and progress toward your weekly goal. Time from the tracker extension arrives here automatically.</p></div>
+ return`<div class="sg-page-head"><div><h1 class="sg-h1">Study</h1><p class="sg-sub">Time your sessions with the built-in timer and track progress toward your weekly goal. The tracker extension is optional and sends its time here too.</p></div>
   <span class="sg-badge plain hub-sync" role="status"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i><span id="syncstat">${esc(syncText())}</span></span></div>
  ${stats}
- <div class="sg-grid main-side"><div class="sg-stack">${form}${hist}</div><div class="sg-stack">${chart}${goal}${mix}${backup}</div></div>`}
+ <div class="sg-grid main-side"><div class="sg-stack">${timerPanel()}${form}${hist}</div><div class="sg-stack">${chart}${goal}${mix}${backup}</div></div>
+ ${insights()}`}
 
 function career(){
  const today=day(),cnt=st=>S.apps.filter(a=>a.s===st).length;
@@ -181,6 +182,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  if(a==='logclear'){fQ='';fSrc='all';histN=14;render();return}
  if(a==='logedit'){editIdx=+i;render();const f=$('#logform');if(f){f.scrollIntoView({block:'center',behavior:'smooth'});const n=$('#lg-note');if(n)n.focus({preventScroll:true})}return}
  if(a==='logcancel'){editIdx=null;render();return}
+ if(a==='tstart'){if(T)return;const s=$('#tm-src'),n=Date.now();T={src:s&&SOURCES.includes(s.value)?s.value:SOURCES[0],note:'',startedAt:n,acc:0,since:n};tSave();render();say('ok','Timer started',T.src,{key:'timer'});return}
+ if(a==='tpause'){if(!T||!T.since)return;T.acc+=Date.now()-T.since;T.since=0;tSave();render();say('info','Timer paused',tFmt(T.acc)+' so far',{key:'timer'});return}
+ if(a==='tresume'){if(!T||T.since)return;T.since=Date.now();tSave();render();say('ok','Timer running',T.src,{key:'timer'});return}
+ if(a==='tdiscard'){if(!T)return;if(!await ask({title:'Discard this timer?',message:tFmt(tMs())+' on '+T.src+' will not be saved.',tone:'danger',confirmText:'Discard timer'}))return;T=null;tSave();render();say('info','Timer discarded','Nothing was saved.',{key:'timer'});return}
+ if(a==='tstop'){if(!T)return;const ms=tMs(),t0=new Date(T.startedAt),src=T.src,note=T.note.trim();T=null;tSave();
+  if(ms<30000){render();say('warn','Too short to save','Timers under 30 seconds are not logged.',{key:'timer'});return}
+  const snap0=JSON.stringify(S),min=Math.min(1440,Math.max(1,Math.round(ms/60000)));
+  S.logs.push({date:day(t0),src,min,note,h:t0.getHours()});S.logs.sort((x,y)=>x.date<y.date?1:-1);save();render();
+  say('ok','Session saved',min+' min on '+src,{action:undoOf(snap0),key:'timer'});return}
  if(a==='photopick'){const f=$('#prof-file');if(f)f.click();return}
  if(a==='profreset'){render();say('info','Changes discarded','Your profile was not changed.',{key:'prof'});return}
  const snap=JSON.stringify(S);let msg=null;
@@ -224,7 +234,7 @@ function cleanBackup(raw){const d=raw&&raw.data&&typeof raw.data==='object'?raw.
  const arr=x=>Array.isArray(x)?x.slice(0,5000):[],dt=/^\d{4}-\d{2}-\d{2}$/;
  if(!['logs','apps','certs','tasks','goal','one','cv'].some(k=>k in d))return null;
  const o=blank();o.goal=num(d.goal,1,100,10);o.quote=str(d.quote,140);o.profile=cleanProfile(d.profile||(S&&S.profile));
- o.logs=arr(d.logs).filter(l=>l&&dt.test(l.date)&&num(l.min,1,1440,0)).map(l=>{const r={date:l.date,src:str(l.src,40)||'Other',min:Math.round(+l.min),note:str(l.note,200)};if(l.id){r.id=str(l.id,100);r.auto=1}return r}).sort((a,b)=>a.date<b.date?1:-1);
+ o.logs=arr(d.logs).filter(l=>l&&dt.test(l.date)&&num(l.min,1,1440,0)).map(l=>{const r={date:l.date,src:str(l.src,40)||'Other',min:Math.round(+l.min),note:str(l.note,200)};if(l.id){r.id=str(l.id,100);r.auto=1}if(l.h!=null&&l.h!==''&&num(l.h,0,23,-1)>=0)r.h=Math.floor(+l.h);return r}).sort((a,b)=>a.date<b.date?1:-1);
  o.tasks=arr(d.tasks).filter(t=>t&&t.t).map(t=>({t:str(t.t,200),done:!!t.done}));
  o.apps=arr(d.apps).filter(a=>a&&a.c).map(a=>({c:str(a.c,100),r:str(a.r,100),d:dt.test(a.d)?a.d:day(),s:STATUS.includes(a.s)?a.s:'Applied'}));
  if(Array.isArray(d.certs))o.certs=arr(d.certs).filter(c=>c&&c.name).map(c=>({name:str(c.name,100),date:dt.test(c.date)?c.date:'',done:!!c.done}));
@@ -238,7 +248,7 @@ document.addEventListener('change',async e=>{const f=e.target;if(f.id!=='set-fil
  if(!await ask({title:'Restore this backup?',message:'Your current data will be replaced by the contents of '+file.name+'.',tone:'warn',confirmText:'Restore backup',details:[next.logs.length+' study sessions',next.apps.length+' applications',next.certs.length+' certificates','Download a backup of your current data first if you need it.']}))return;
  const snap=JSON.stringify(S);S=next;save();render();say('ok','Backup restored',next.logs.length+' sessions and '+next.apps.length+' applications loaded.',{action:undoOf(snap)})});
 function histRefresh(){const b=$('#histbody');if(b)b.innerHTML=histBody();const c=$('#histcount');if(c)c.textContent=histCount()}
-document.addEventListener('input',e=>{if(e.target.id==='hq'){fQ=e.target.value;histN=14;histRefresh();return}if(e.target.id==='pf-bio'){const c=$('#pf-bio-n');if(c)c.textContent=e.target.value.length+' / 280'}if(e.target.id==='set-quote'){const c=$('#set-quote-n');if(c)c.textContent=e.target.value.length+' / 140'}});
+document.addEventListener('input',e=>{if(e.target.id==='tm-note'&&T){T.note=e.target.value.slice(0,200);tSave();return}if(e.target.id==='hq'){fQ=e.target.value;histN=14;histRefresh();return}if(e.target.id==='pf-bio'){const c=$('#pf-bio-n');if(c)c.textContent=e.target.value.length+' / 280'}if(e.target.id==='set-quote'){const c=$('#set-quote-n');if(c)c.textContent=e.target.value.length+' / 140'}});
 document.addEventListener('submit',e=>{e.preventDefault();if(!S||!e.target.dataset.f)return;const f=e.target,v=Object.fromEntries(new FormData(f)),k=f.dataset.f;let bad=false,edited=false;
  if(k==='one')S.one[day()]={t:v.t.trim(),done:false};
  if(k==='task')S.tasks.push({t:v.t.trim(),done:false});
@@ -261,7 +271,7 @@ document.addEventListener('submit',e=>{e.preventDefault();if(!S||!e.target.datas
  else if(FB)say('ok',FB[0],FB[1])});
 const MAP=[['tryhackme','TryHackMe'],['hackthebox','Hack The Box'],['letsdefend','LetsDefend'],['netacad','Cisco NetAcad'],['youtube','YouTube']];
 function srcOf(s){const raw=String(s.domain||s.src||'').trim().slice(0,40),d=raw.toLowerCase();const k=SOURCES.find(x=>x.toLowerCase()===d);if(k)return k;const m=MAP.find(x=>d.includes(x[0]));return m?m[1]:(raw||'Other')}
-function syncText(){return S&&S.sync?'Last sync: '+S.sync.t:'Not synced yet. Press Stop or Send in the tracker extension.'}
+function syncText(){return S&&S.sync?'Last sync: '+S.sync.t:'Tracker extension: nothing received yet (optional).'}
 setInterval(()=>{const e=document.getElementById('syncstat');if(e)e.textContent=syncText()},1500);
 function importSessions(list,k){S.skip=S.skip||[];let n=0;const before=JSON.stringify(S.logs),first=!S.sync;
  list.slice(0,2000).forEach(s=>{if(!s||!s.id)return;const min=Math.round(+s.min);
@@ -287,9 +297,116 @@ const initials=()=>{const n=uname(),src=n||(HUB&&HUB.email?HUB.email.split('@')[
  return w.length?((w[0][0]||'')+(w.length>1?w[w.length-1][0]:'')).toUpperCase():'?'};
 const avatar=cls=>{const ph=S&&S.profile&&S.profile.photo;return`<span class="hub-avatar ${cls||''}" aria-hidden="true">${ph?`<img src="${esc(ph)}" alt="">`:esc(initials())}</span>`};
 const syncNav=()=>{document.querySelectorAll('#nav [aria-current]').forEach(n=>n.removeAttribute('aria-current'));const b=document.querySelector('#nav .sg-nav-b[data-i="'+page+'"]');if(b)b.setAttribute('aria-current','page')};
-function chrome(){if(!S)return;const f=$('#side-user'),t=$('#top-avatar');
- if(f)f.innerHTML=`${avatar('sm')}<span class="hub-user-t"><strong>${esc(uname()||'Set up your profile')}</strong><small>${esc((HUB&&HUB.email)||(HUB&&HUB.local?'Local mode':''))}</small></span>`;
- if(t)t.innerHTML=avatar('sm')}
+/* account state for the sidebar card and the account menu: signed in (verified or not) or local mode */
+function acctState(){const A=window.HUBACCT||{};
+ if(!HUB||HUB.local)return{k:'local',ic:'hard-drive',t:'Local mode',b:'Local mode'};
+ if(A.verified===false)return{k:'warn',ic:'circle-exclamation',t:'Email not verified',b:'Not verified'};
+ return{k:'ok',ic:'circle-check',t:'Signed in',b:'Verified'}}
+/* ---- built-in study timer: counts by timestamps, so it keeps going if the tab is closed. Kept on this device; the saved session syncs like any other. ---- */
+let T=null;
+const tKey=()=>KEY+':timer';
+function tLoad(){try{const t=JSON.parse(localStorage.getItem(tKey()));T=t&&+t.startedAt&&SOURCES.includes(t.src)?{src:t.src,note:String(t.note||'').slice(0,200),startedAt:+t.startedAt,acc:Math.max(0,+t.acc||0),since:+t.since||0}:null}catch(e){T=null}}
+function tSave(){try{if(T)localStorage.setItem(tKey(),JSON.stringify(T));else localStorage.removeItem(tKey())}catch(e){}}
+const tMs=()=>T?T.acc+(T.since?Math.max(0,Date.now()-T.since):0):0;
+const tFmt=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function tTick(){const c=$('#timerchip'),d=$('#tm-time');
+ if(c){c.hidden=!T;if(T){c.classList.toggle('paused',!T.since);const x=$('#timerchip-t');if(x)x.textContent=tFmt(tMs());
+  const l=(T.since?'Timer running':'Timer paused')+' on '+T.src+'. Open Study.';if(c.getAttribute('aria-label')!==l)c.setAttribute('aria-label',l)}}
+ if(d)d.textContent=tFmt(tMs());
+ if(T&&T.since&&!/synced #/.test(document.title))document.title=tFmt(tMs())+' · Growth Hub';else if(/^\d\d:\d\d:\d\d · /.test(document.title))document.title='Growth Hub'}
+setInterval(tTick,1000);
+window.addEventListener('storage',e=>{if(S&&e.key===tKey()){tLoad();render()}});
+function timerPanel(){
+ if(!T)return panel('timertitle','Study timer',`<div class="sg-panel-body"><div class="tm-idle"><div class="sg-field"><label for="tm-src">Source</label><div class="sg-select"><select id="tm-src">${SOURCES.map(x=>`<option data-icon="${SRC_ICON[x]||'ellipsis'}">${x}</option>`).join('')}</select></div></div>
+  <button type="button" class="sg-btn primary" data-a="tstart"><i class="fa-solid fa-play" aria-hidden="true"></i> Start timer</button></div>
+  <p class="sg-small" style="margin:0">It keeps counting if you close this tab. Press Stop to save the session. The browser extension is optional.</p></div>`);
+ const run=!!T.since;
+ return panel('timertitle','Study timer',`<div class="sg-panel-body tm-run"><div class="tm-big sg-mono" id="tm-time" role="timer" aria-label="Elapsed time">${tFmt(tMs())}</div>
+  <div class="tm-src"><span class="sg-icon-chip sm"><i class="fa-solid fa-${SRC_ICON[T.src]||'ellipsis'}" aria-hidden="true"></i></span><strong>${esc(T.src)}</strong><span class="sg-badge ${run?'ok':'warn'}">${run?'Running':'Paused'}</span></div>
+  <input class="sg-input" id="tm-note" maxlength="200" placeholder="Notes (optional)" aria-label="Session notes" value="${esc(T.note)}">
+  <div class="tm-actions">${run?'<button type="button" class="sg-btn" data-a="tpause"><i class="fa-solid fa-pause" aria-hidden="true"></i> Pause</button>':'<button type="button" class="sg-btn" data-a="tresume"><i class="fa-solid fa-play" aria-hidden="true"></i> Resume</button>'}
+  <button type="button" class="sg-btn primary" data-a="tstop"><i class="fa-solid fa-stop" aria-hidden="true"></i> Stop and save</button>
+  <button type="button" class="sg-btn ghost" data-a="tdiscard">Discard</button></div></div>`,run?'<span class="sg-badge ok">Running</span>':'<span class="sg-badge warn">Paused</span>')}
+
+/* ---- insights: best time of day, average per weekday, 12-week trend ---- */
+const BUCKETS=[['Morning','5 am to noon','sun'],['Afternoon','noon to 5 pm','cloud-sun'],['Evening','5 pm to 10 pm','moon'],['Night','10 pm to 5 am','star']];
+const bucketOf=h=>h>=5&&h<12?0:h>=12&&h<17?1:h>=17&&h<22?2:3;
+const WD=[['Sun','Sunday'],['Mon','Monday'],['Tue','Tuesday'],['Wed','Wednesday'],['Thu','Thursday'],['Fri','Friday'],['Sat','Saturday']];
+function insights(){
+ const from=new Date();from.setDate(from.getDate()-83);const fk=day(from),win=S.logs.filter(l=>l.date>=fk);
+ /* time of day: only sessions that have a start time (made with the timer) */
+ const timed=S.logs.filter(l=>Number.isInteger(l.h)&&l.h>=0&&l.h<24),tb=BUCKETS.map(b=>({n:b[0],r:b[1],ic:b[2],m:0}));
+ timed.forEach(l=>{tb[bucketOf(l.h)].m+=l.min});
+ const tt=tb.reduce((a,b)=>a+b.m,0),top=tb.reduce((a,b)=>b.m>a.m?b:a,tb[0]);
+ const tod=timed.length>=3&&tt>0?`<div class="sg-panel-body"><p class="ins-lead">You study most in the <b>${top.n.toLowerCase()}</b>: ${Math.round(top.m/tt*100)}% of your timed minutes.</p>
+  <div class="study-mix">${tb.map(b=>`<div><div class="study-mix-h"><span><i class="fa-solid fa-${b.ic}" aria-hidden="true"></i> ${b.n} <small class="sg-small">${b.r}</small></span><span class="sg-mono">${dur(b.m)}</span></div>${bar(b.m/tt*100,b===top?'ok':'')}</div>`).join('')}</div>
+  <p class="sg-small" style="margin:0">Based on ${timed.length} timed sessions. Sessions without a start time, such as manual or extension entries, are left out.</p></div>`
+  :empty('fa-clock','Run the study timer for a few sessions to find your best time of day.');
+ /* weekday averages over the last 12 weeks (84 days, so every weekday appears 12 times) */
+ const sum=[0,0,0,0,0,0,0];win.forEach(l=>{const d=new Date(l.date+'T00:00:00');if(!isNaN(d))sum[d.getDay()]+=l.min});
+ const avg=[1,2,3,4,5,6,0].map(i=>({s:WD[i][0],f:WD[i][1],m:Math.round(sum[i]/12)})),amax=Math.max(30,...avg.map(x=>x.m)),best=avg.reduce((a,b)=>b.m>a.m?b:a,avg[0]);
+ const wkd=best.m>0?`<div class="sg-panel-body"><p class="ins-lead">Your strongest day is <b>${best.f}</b>, with <b>${dur(best.m)}</b> on average.</p>
+  <div class="sg-week hub-chart" style="grid-template-columns:repeat(7,minmax(0,1fr))" role="img" aria-label="Average minutes per weekday: ${avg.map(x=>x.f+' '+x.m).join(', ')}">${avg.map(x=>`<div class="sg-day${x===best?' today':''}"><i style="--h:${Math.round(x.m/amax*100)}%" title="${x.f}: ${dur(x.m)} on average"></i><span>${x.s}</span></div>`).join('')}</div>
+  <p class="sg-small" style="margin:0">Average per day over the last 12 weeks, counting days with no study as zero.</p></div>`
+  :empty('fa-calendar-week','Log some study time and your weekday pattern appears here.');
+ /* 12-week trend: this 4 weeks against the 4 before */
+ const ser=series('12w'),rec=ser.slice(8).reduce((a,x)=>a+x.m,0),prev=ser.slice(4,8).reduce((a,x)=>a+x.m,0),all=ser.reduce((a,x)=>a+x.m,0),mx=Math.max(300,...ser.map(x=>x.m));
+ const ch=prev?Math.round((rec-prev)/prev*100):null;
+ const says=!all?'':!prev?(rec?'You started logging in the last 4 weeks.':''):Math.abs(ch)<5?'Steady compared with the 4 weeks before.':ch>0?`Up ${ch}% on the 4 weeks before.`:`Down ${Math.abs(ch)}% on the 4 weeks before.`;
+ const trend=all?`<div class="sg-panel-body"><p class="ins-lead">Last 4 weeks: <b>${hrs(rec)} h</b>. ${says}</p>
+  <div class="sg-week hub-chart dense" style="grid-template-columns:repeat(12,minmax(0,1fr))" role="img" aria-label="Hours per week for the last 12 weeks: ${ser.map(x=>x.d+' '+hrs(x.m)).join(', ')}">${ser.map((x,n)=>`<div class="sg-day${x.today?' today':''}"><i style="--h:${Math.round(x.m/mx*100)}%" title="Week of ${x.d}: ${hrs(x.m)} h"></i><span>${n%2?'&nbsp;':x.d}</span></div>`).join('')}</div>
+  <p class="sg-small" style="margin:0">Average ${hrs(all/12)} h per week. Each bar is one week, starting on the date shown.</p></div>`
+  :empty('fa-chart-line','Your 12-week trend appears after your first logged session.');
+ return`<section class="ins" aria-labelledby="institle"><div class="ins-head"><h2 class="sg-h2" id="institle">Insights</h2><p class="sg-small">Patterns from your last 12 weeks of study.</p></div>
+  <div class="ins-grid">${panel('insd','Best time of day',tod)}${panel('insw','Average per weekday',wkd)}${panel('inst','12-week trend',trend)}</div></section>`}
+
+function chrome(){if(!S)return;const f=$('#side-user'),t=$('#top-avatar'),st=acctState(),em=(HUB&&HUB.email)||'';tTick();
+ if(f){f.innerHTML=`${avatar('sm')}<span class="hub-user-t"><strong>${esc(uname()||'Set up your profile')}</strong><small class="hub-user-s ${st.k}"><i class="fa-solid fa-${st.ic}" aria-hidden="true"></i> ${st.t}</small></span><i class="fa-solid fa-angle-up hub-user-chev" aria-hidden="true"></i>`;
+  f.setAttribute('aria-label','Account menu. '+(uname()||em||'Your account')+', '+st.t);f.title=em||st.t}
+ if(t){t.innerHTML=avatar('sm');t.title=em||'Account menu'}
+ menuFill()}
+window.hubMenu=()=>chrome();
+
+/* ---- account menu: opens from the sidebar card (desktop) or the top-bar avatar (phone) ---- */
+let menuFrom=null;
+const menuEl=()=>document.getElementById('acct-menu');
+const menuItems=()=>[...menuEl().querySelectorAll('[role="menuitem"]')];
+function menuFill(){const m=menuEl();if(!m||!S)return;const st=acctState(),em=(HUB&&HUB.email)||'',local=!HUB||HUB.local;
+ m.innerHTML=`<div class="acct-head">${avatar('')}<div class="acct-id"><strong>${esc(uname()||'Your account')}</strong>${em?`<span class="acct-mail">${esc(em)}</span>`:''}<span class="sg-badge ${st.k==='local'?'plain':st.k}"><i class="fa-solid fa-${st.ic}" aria-hidden="true"></i> ${st.b}</span></div></div>
+  <hr class="sg-menu-sep">
+  <button type="button" role="menuitem" class="sg-menu-item" data-a="nav" data-i="profile"><i class="fa-solid fa-user" aria-hidden="true"></i> Profile</button>
+  <button type="button" role="menuitem" class="sg-menu-item" data-a="nav" data-i="settings"><i class="fa-solid fa-gear" aria-hidden="true"></i> Settings</button>
+  <hr class="sg-menu-sep">
+  ${local?`<p class="acct-note"><i class="fa-solid fa-hard-drive" aria-hidden="true"></i><span>Local mode. Your data stays in this browser, so there is nothing to sign out of.</span></p>`
+  :`<button type="button" role="menuitem" class="sg-menu-item danger" data-cloud="signout"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Sign out</button>`}`}
+function menuPlace(btn){const m=menuEl(),r=btn.getBoundingClientRect(),w=Math.min(300,innerWidth-24);
+ m.style.width=w+'px';m.style.top=m.style.bottom=m.style.left=m.style.right='auto';
+ const up=btn.id==='side-user';m.classList.toggle('up',up);
+ if(up){m.style.left=Math.max(12,Math.min(r.left,innerWidth-w-12))+'px';m.style.bottom=(innerHeight-r.top+8)+'px'}
+ else{m.style.top=(r.bottom+8)+'px';m.style.right=Math.max(12,innerWidth-r.right)+'px'}}
+function menuOpen(btn,focusFirst){const m=menuEl();if(!m||!S)return;menuFill();menuFrom=btn;m.hidden=false;menuPlace(btn);btn.setAttribute('aria-expanded','true');
+ if(focusFirst){const it=menuItems()[0];if(it)it.focus()}}
+function menuClose(back){const m=menuEl();if(!m||m.hidden)return;m.hidden=true;
+ document.querySelectorAll('[data-acct]').forEach(b=>b.setAttribute('aria-expanded','false'));
+ if(back&&menuFrom)menuFrom.focus();menuFrom=null}
+document.addEventListener('click',e=>{const m=menuEl(),tg=e.target.closest('[data-acct]');
+ if(tg){if(!m.hidden&&menuFrom===tg)menuClose(false);else{menuClose(false);menuOpen(tg,e.detail===0)}return}
+ if(!m||m.hidden)return;
+ if(m.contains(e.target)){if(e.target.closest('.sg-menu-item'))menuClose(!e.target.closest('[data-a="nav"]'));return}
+ menuClose(false)});
+document.addEventListener('keydown',e=>{const m=menuEl();if(!m)return;
+ const tg=e.target.closest&&e.target.closest('[data-acct]');
+ if(tg&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();if(m.hidden)menuOpen(tg,false);const it=menuItems();(e.key==='ArrowUp'?it[it.length-1]:it[0]).focus();return}
+ if(m.hidden)return;
+ if(e.key==='Escape'){e.preventDefault();menuClose(true);return}
+ if(e.key==='Tab'){menuClose(false);return}
+ if(!m.contains(document.activeElement))return;
+ const it=menuItems(),n=it.indexOf(document.activeElement);
+ if(e.key==='ArrowDown'){e.preventDefault();it[(n+1)%it.length].focus()}
+ else if(e.key==='ArrowUp'){e.preventDefault();it[(n-1+it.length)%it.length].focus()}
+ else if(e.key==='Home'){e.preventDefault();it[0].focus()}
+ else if(e.key==='End'){e.preventDefault();it[it.length-1].focus()}});
+window.addEventListener('resize',()=>menuClose(false));
 
 /* ---- profile page ---- */
 let draft=null;
@@ -330,8 +447,9 @@ function profile(){
  const acct=panel('pacct','Account',`<div class="sg-rows">
   <div class="sg-row" id="acct-local" hidden><span class="sg-icon-chip sm"><i class="fa-solid fa-hard-drive" aria-hidden="true"></i></span><span class="t"><strong>Local mode</strong><small class="sg-row-sub" id="acct-local-t">Your data is only in this browser. Add your Firebase config in <code>firebase-config.js</code> to turn on sign-in and sync.</small></span></div>
   <div id="acct-rows"><div class="sg-row"><span class="sg-icon-chip sm"><i class="fa-solid fa-envelope" aria-hidden="true"></i></span><span class="t"><strong>Email</strong><small class="sg-row-sub" id="acct-email">-</small></span><span class="sg-badge plain" id="acct-verified">...</span></div>
-  <div class="sg-row" id="acct-verify-btn"><span class="sg-icon-chip sm warn"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></span><span class="t"><strong>Confirm your email</strong><small class="sg-row-sub">We send a link to your inbox.</small></span><button type="button" class="sg-btn sm" data-cloud="verify">Send link</button></div></div></div>`);
- return`<div class="sg-page-head"><div><h1 class="sg-h1">Profile</h1><p class="sg-sub">Your public-facing details and career focus. Account security and data tools are in <button type="button" class="sg-link" data-a="nav" data-i="settings">Settings</button>.</p></div></div>
+  <div class="sg-row" id="acct-verify-btn"><span class="sg-icon-chip sm warn"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></span><span class="t"><strong>Confirm your email</strong><small class="sg-row-sub">We send a link to your inbox.</small></span><button type="button" class="sg-btn sm" data-cloud="verify">Send link</button></div>
+  <div class="sg-row"><span class="sg-icon-chip sm"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span><span class="t"><strong>Password and sign-out</strong><small class="sg-row-sub">Managed in Settings.</small></span><button type="button" class="sg-btn sm" data-a="nav" data-i="settings">Open Settings</button></div></div></div>`);
+ return`<div class="sg-page-head"><div><h1 class="sg-h1">Profile</h1><p class="sg-sub">Your details and career focus. Only you can see them. Password, sign-out and data tools are in <button type="button" class="sg-link" data-a="nav" data-i="settings">Settings</button>.</p></div></div>
  ${hero}<div class="sg-grid main-side"><div class="sg-stack">${form}</div><div class="sg-stack">${snap}${acct}</div></div>`}
 document.addEventListener('change',async e=>{const f=e.target;if(f.id!=='prof-file'||!S)return;const file=f.files&&f.files[0];f.value='';if(!file)return;
  if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)||file.size>8e6)return say('danger','Could not use that photo','Choose a JPG, PNG or WebP image under 8 MB.');
@@ -339,7 +457,7 @@ document.addEventListener('change',async e=>{const f=e.target;if(f.id!=='prof-fi
  catch(err){say('danger','Could not read that image','Try a different file.')}});
 window.hubBoot=u=>{HUB=u;KEY=u.local?LEGACY:LEGACY+':'+u.uid;
  if(!u.local){try{const old=localStorage.getItem(LEGACY);if(old&&!localStorage.getItem(KEY)){localStorage.setItem(KEY,old);localStorage.removeItem(LEGACY)}}catch(e){}}
- S=load();
+ S=load();tLoad();
  try{const ph=sessionStorage.getItem('hubPendingSync');if(ph){sessionStorage.removeItem('hubPendingSync');history.replaceState(null,'',location.pathname+location.search+ph)}}catch(e){}
  render();hashSync();
  try{const w=sessionStorage.getItem('hubWelcome');if(w){sessionStorage.removeItem('hubWelcome');say('ok',w==='new'?'Account created':'Signed in',w==='new'?'Welcome to Growth Hub. Check your inbox to confirm your email.':(firstName()?'Welcome back, '+firstName()+'.':'Welcome back.'),{key:'welcome'})}}catch(e){}};
@@ -349,7 +467,7 @@ window.hubRemote=raw=>{if(!S)return;
  firstRemote=false;const next=fromDb(raw);if(JSON.stringify(next)===JSON.stringify(S))return;
  S=next;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)&&a.value)return;render()};
-window.hubSignOut=()=>{try{localStorage.removeItem(KEY)}catch(e){}};
+window.hubSignOut=()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(tKey())}catch(e){}};
 window.hubStatus=st=>{const b=document.getElementById('cloudstat');if(!b)return;
  const m={synced:['fa-cloud','Synced'],saving:['fa-arrows-rotate','Saving'],offline:['fa-cloud-bolt','Offline'],error:['fa-triangle-exclamation','Not saved']}[st];
  if(st==='error')say('danger','Not saved','Your changes could not be saved to your account. Check your connection.',{key:'cloud',duration:8000});

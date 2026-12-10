@@ -25,16 +25,15 @@
     <button type="button" class="sg-nav-b" data-a="nav" data-i="career"><i class="fa-solid fa-briefcase" aria-hidden="true"></i><span>Career</span></button>
     <button type="button" class="sg-nav-b" data-a="nav" data-i="profile"><i class="fa-solid fa-user" aria-hidden="true"></i><span>Profile</span></button>
     <button type="button" class="sg-nav-b" data-a="nav" data-i="settings"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span></button>
-    <button type="button" class="sg-side-foot hub-user" id="side-user" data-a="nav" data-i="profile" aria-label="Open your profile"></button>
+    <button type="button" class="sg-side-foot hub-user" id="side-user" data-acct aria-haspopup="menu" aria-expanded="false" aria-controls="acct-menu" aria-label="Account menu"></button>
   </nav>
 
   <div class="sg-main">
     <header class="sg-bar sg-glass sg-top">
       <span class="sg-top-title" id="pagetitle">Dashboard</span>
-      <span class="top-actions"><span class="sg-badge plain" id="cloudstat" role="status" hidden></span>
-      <button class="hub-top-avatar" type="button" id="top-avatar" data-a="nav" data-i="profile" aria-label="Open your profile"></button>
-      <button class="sg-icon-btn" type="button" data-sg-theme-toggle aria-label="Dark mode" aria-pressed="false"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
-      <button class="sg-icon-btn" type="button" id="signout-nav" data-cloud="signout" aria-label="Sign out" hidden><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i></button></span>
+      <span class="top-actions"><button type="button" class="hub-timer" id="timerchip" data-a="nav" data-i="study" hidden><span class="hub-timer-dot" aria-hidden="true"></span><span id="timerchip-t" class="sg-mono" aria-hidden="true">00:00:00</span></button><span class="sg-badge plain" id="cloudstat" role="status" hidden></span>
+      <button class="hub-top-avatar" type="button" id="top-avatar" data-acct aria-haspopup="menu" aria-expanded="false" aria-controls="acct-menu" aria-label="Account menu"></button>
+      <button class="sg-icon-btn" type="button" data-sg-theme-toggle aria-label="Dark mode" aria-pressed="false"><i class="fa-solid fa-moon" aria-hidden="true"></i></button></span>
     </header>
 
     <main class="sg-page">
@@ -98,9 +97,10 @@
 
             <div class="sg-stack">
               <section class="sg-group" aria-labelledby="set-security" data-cloud-only>
-                <header id="set-security"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Security</header>
+                <header id="set-security"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Account and security</header>
+                <div class="sg-row"><div><strong>Signed in as</strong><div class="sg-small set-email" id="set-email">-</div></div><span class="sg-badge plain" id="set-verified">...</span></div>
                 <div class="sg-row"><div><strong>Password</strong><div class="sg-small">We email you a link to choose a new one.</div></div><button type="button" class="sg-btn sm" data-cloud="reset"><i class="fa-solid fa-key" aria-hidden="true"></i> Reset password</button></div>
-                <div class="sg-row"><div><strong>Sign out</strong><div class="sg-small">Ends your session on this device. Your data stays in your account.</div></div><button type="button" class="sg-btn danger-ghost sm" data-cloud="signout"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Sign out</button></div>
+                <div class="sg-row"><div><strong>Sign out</strong><div class="sg-small">Signs you out on this device only. Other devices stay signed in, and your data stays in your account.</div></div><button type="button" class="sg-btn danger-ghost sm" data-cloud="signout"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Sign out</button></div>
                 <div class="sg-row"><span class="sg-field-msg" id="acct-msg" role="status"></span></div>
               </section>
 
@@ -135,6 +135,7 @@
     </main>
   </div>
 </div>
+<div class="sg-menu sg-glass acct-menu" id="acct-menu" role="menu" aria-label="Account" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>

@@ -26,10 +26,10 @@ Setup steps: [`../docs/FIREBASE_SETUP.md`](../docs/FIREBASE_SETUP.md).
 | Page | What it does |
 |---|---|
 | **Dashboard** | Today's focus, task list, streak, 7-day total against your weekly goal, recent study, next certificate, motto |
-| **Study** | Log sessions by source, search and filter history, weekly chart, best streak and best week, source breakdown, manual import from the tracker |
+| **Study** | Built-in study timer (also shown in the top bar while running), log sessions by source, search and filter history, weekly chart, best streak and best week, source breakdown, manual import from the tracker, insights (best time of day, average per weekday, 12-week trend) |
 | **Career** | Job applications by status, certificates with target dates, CV and profile readiness checklist |
 | **Profile** | Photo, name, headline, target role, target date, location, bio, progress snapshot, email verification status |
-| **Settings** | Appearance (theme, accent, motion), weekly goal and motto, security (reset password, sign out), data and privacy (backup, restore), danger zone |
+| **Settings** | Appearance (theme, accent, motion), weekly goal and motto, account and security (signed-in email, verified status, reset password, sign out on this device), data and privacy (backup, restore), danger zone |
 | **Login** | Create account, sign in, forgot password |
 
 ## Code map

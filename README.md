@@ -1,6 +1,6 @@
 # Growth Hub
 
-A personal study and career dashboard, paired with a Chrome extension that times your study sessions and sends them to the dashboard.
+A personal study and career dashboard with a built-in study timer. An optional Chrome extension can time sessions elsewhere and send them to the dashboard.
 
 Built for self-learners (cybersecurity, English, and similar) who want one place to see study time, daily focus, job applications, certificates and CV readiness.
 
@@ -9,6 +9,8 @@ Built for self-learners (cybersecurity, English, and similar) who want one place
 **Dashboard (`web/`)**
 
 - **Daily focus:** set the one thing that matters today, plus a task list.
+- **Study timer:** start, pause and stop a timer in the app. A running timer shows in the top bar on every page and keeps counting if you close the tab. The extension is optional.
+- **Insights:** your best time of day, average study per weekday and a 12-week trend.
 - **Study log:** sessions by source (TryHackMe, Hack The Box, LetsDefend, Cisco NetAcad, YouTube, English practice), with search, filter, a 7-day chart and a weekly goal.
 - **Streaks and stats:** current streak, best streak, best week, and a source breakdown.
 - **Career:** job applications by status, certificate goals with target dates, and a CV and profile readiness checklist.

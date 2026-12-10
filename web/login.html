@@ -21,10 +21,10 @@
     <span class="sg-orb o1" aria-hidden="true"></span><span class="sg-orb o2" aria-hidden="true"></span>
     <div class="sg-brand-name"><span class="sg-logo"><i class="fa-solid fa-seedling" aria-hidden="true"></i></span> Growth Hub</div>
     <div class="sg-pitch">
-      <h2>Build your SOC career, one day at a time.</h2>
+      <h2>Build your career, one day at a time.</h2>
       <p>Track study time, manage certificates and keep your job search in one place.</p>
       <ul>
-        <li><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> Study time from the tracker extension</li>
+        <li><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> A built-in study timer, plus an optional extension</li>
         <li><i class="fa-solid fa-cloud" aria-hidden="true"></i> Saved to your account on every device</li>
       </ul>
     </div>
@@ -50,10 +50,11 @@
         <p class="sg-sub">Sign in to open your Growth Hub.</p>
         <div class="sg-field"><label for="in-email">Email</label>
           <div class="sg-icon-field"><i class="fa-solid fa-envelope" aria-hidden="true"></i><input id="in-email" name="email" class="sg-input" type="email" autocomplete="email" placeholder="you@example.com" required></div></div>
-        <div class="sg-field"><label for="in-pw">Password</label>
-          <div class="sg-icon-field"><i class="fa-solid fa-lock" aria-hidden="true"></i><input id="in-pw" name="password" class="sg-input pw" type="password" autocomplete="current-password" placeholder="Your password" required>
-          <button type="button" class="sg-icon-btn pw-eye" data-eye="in-pw" aria-label="Show password" aria-pressed="false"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></div></div>
-        <button type="button" class="sg-link auth-link" id="forgot">Forgot your password?</button>
+        <div class="sg-field"><div class="pw-row"><label for="in-pw">Password</label><button type="button" class="sg-link auth-link" id="forgot">Forgot password?</button></div>
+          <div class="sg-icon-field"><i class="fa-solid fa-lock" aria-hidden="true"></i><input id="in-pw" name="password" class="sg-input pw" type="password" autocomplete="current-password" placeholder="Your password" aria-describedby="in-hint" required>
+          <button type="button" class="sg-icon-btn pw-eye" data-eye="in-pw" aria-label="Show password" aria-pressed="false"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></div>
+          <span class="sg-field-msg" id="in-hint">Passwords are case-sensitive.</span>
+          <span class="sg-field-msg caps-warn" id="in-caps" role="status" hidden><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> Caps Lock is on.</span></div>
         <button class="sg-btn primary lg block" type="submit" id="btn-in">Sign in <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
       </form>
 
@@ -65,11 +66,14 @@
         <div class="sg-field"><label for="up-email">Email</label>
           <div class="sg-icon-field"><i class="fa-solid fa-envelope" aria-hidden="true"></i><input id="up-email" name="email" class="sg-input" type="email" autocomplete="email" placeholder="you@example.com" required></div></div>
         <div class="sg-field"><label for="up-pw">Password</label>
-          <div class="sg-icon-field"><i class="fa-solid fa-lock" aria-hidden="true"></i><input id="up-pw" name="password" class="sg-input pw" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required>
+          <div class="sg-icon-field"><i class="fa-solid fa-lock" aria-hidden="true"></i><input id="up-pw" name="password" class="sg-input pw" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" aria-describedby="pw-hint" required>
           <button type="button" class="sg-icon-btn pw-eye" data-eye="up-pw" aria-label="Show password" aria-pressed="false"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></div>
-          <span class="sg-field-msg" id="pw-hint">Use 8 or more characters.</span></div>
+          <div class="pw-meter" id="pw-meter" data-l="0" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <span class="sg-field-msg" id="pw-hint" aria-live="polite">Use 8 or more characters.</span>
+          <span class="sg-field-msg caps-warn" id="up-caps" role="status" hidden><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> Caps Lock is on.</span></div>
         <div class="sg-field"><label for="up-pw2">Confirm password</label>
-          <div class="sg-icon-field"><i class="fa-solid fa-lock" aria-hidden="true"></i><input id="up-pw2" name="password2" class="sg-input" type="password" autocomplete="new-password" placeholder="Type it again" required></div></div>
+          <div class="sg-icon-field"><i class="fa-solid fa-lock" aria-hidden="true"></i><input id="up-pw2" name="password2" class="sg-input" type="password" autocomplete="new-password" placeholder="Type it again" required></div>
+          <span class="sg-field-msg caps-warn" id="up-caps2" role="status" hidden><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> Caps Lock is on.</span></div>
         <button class="sg-btn primary lg block" type="submit" id="btn-up">Create account <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
         <p class="sg-small" style="margin:0;text-align:center">We will email you a link to confirm your address.</p>
       </form>
