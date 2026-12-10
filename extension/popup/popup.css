@@ -1,0 +1,55 @@
+/* Growth Hub Tracker popup. Look comes from soft-glass/soft-glass.css; this file is only the popup layout.
+   Colours use the theme's variables (no colour literals). */
+html{min-width:380px}
+body{width:380px;padding:12px 14px 14px;font-size:14px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top h1{flex:1;margin:0}
+.block{margin-top:12px}
+.stats{margin-top:12px;gap:10px}
+.stats .sg-metric{padding:12px;gap:6px}
+.stats .sg-metric-value b{font-size:26px}
+.stats .sg-stat-foot{font-size:12px}
+.goal-in{width:84px;min-height:38px;text-align:center}
+.block>.sg-cap{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px}
+.total{font-size:13px;color:var(--text);text-transform:none;letter-spacing:0}
+
+.timer{padding:14px 18px;text-align:center}
+#clock{font-size:38px;font-weight:700;line-height:1.1;letter-spacing:-.02em}
+#status{color:var(--muted);min-height:22px;margin-top:4px;font-weight:600}
+
+.row{display:flex;gap:8px;margin-top:8px}
+.row .sg-input{flex:1;min-width:0;width:auto;min-height:40px}
+#chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--border-strong);border-radius:var(--radius-pill);background:var(--surface);overflow:hidden}
+.chip button{border:0;background:none;color:var(--text);font-weight:600;font-size:13px;cursor:pointer;padding:5px 10px;min-height:30px}
+.chip button[data-pick]:hover{background:var(--hover)}
+.chip button[data-del]{color:var(--muted);padding-left:2px;padding-right:9px}
+.chip button[data-del]:hover{color:var(--danger)}
+.chip button[aria-pressed=true]{background:var(--accent-fill);color:var(--on-accent)}
+.chip:has(button[aria-pressed=true]){border-color:var(--accent-fill)}
+.chip button:focus-visible{outline-offset:-2px}
+.m{color:var(--muted)}
+
+#ctrl{display:flex;gap:8px;margin-top:14px}
+#ctrl:empty{display:none}
+#ctrl .sg-btn{flex:1;min-height:44px}
+#msg,#sendstat,#cmsg{min-height:18px;margin-top:8px}
+
+ul{padding:0;margin:0;list-style:none;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);overflow:hidden}
+li{display:flex;justify-content:space-between;gap:12px;padding:9px 12px}
+li+li{border-top:1px solid var(--border)}
+li b{font-family:var(--mono);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+li.m{justify-content:center}
+
+.block-btn{width:100%;margin-top:12px;min-height:44px}
+.sg-field label{font-size:13px}
+.sg-field .sg-input{min-height:42px;padding:0 10px}
+.sg-group{margin-top:4px}
+.sg-group .sg-row{padding:10px 12px;gap:10px}
+.sg-seg button{padding:0 10px}
+.sg-swatches{gap:8px}
+.sg-swatch{width:28px;height:28px}
+
+details{margin-top:12px;border-top:1px solid var(--border);padding-top:12px}
+summary{cursor:pointer;font-weight:700;margin-bottom:8px}
+details .sg-input{min-height:40px}

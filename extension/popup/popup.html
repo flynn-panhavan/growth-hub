@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Growth Hub Tracker</title>
+<script src="../vendor/soft-glass/appearance-init.js"></script>
+<link rel="stylesheet" href="../vendor/soft-glass/vendor/fontawesome/css/fontawesome.min.css">
+<link rel="stylesheet" href="../vendor/soft-glass/vendor/fontawesome/css/solid.min.css">
+<link rel="stylesheet" href="../vendor/soft-glass/soft-glass.css">
+<link rel="stylesheet" href="popup.css">
+<script src="../vendor/soft-glass/soft-glass.js" defer></script>
+</head><body>
+<header class="top">
+  <span class="sg-logo"><i class="fa-solid fa-seedling" aria-hidden="true"></i></span>
+  <h1 class="sg-h3">Growth Hub Tracker</h1>
+  <button class="sg-icon-btn" type="button" data-sg-theme-toggle aria-label="Dark mode" aria-pressed="false"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+</header>
+
+<section class="sg-card sg-hero timer" aria-label="Timer">
+  <div id="clock" class="sg-mono">00:00:00</div>
+  <div id="status"></div>
+</section>
+
+<div class="sg-stats cols-2 is-even stats" aria-label="Study summary">
+  <div class="sg-metric"><div class="sg-metric-head"><span class="sg-icon-chip"><i class="fa-solid fa-calendar-day" aria-hidden="true"></i></span><span class="sg-stat-label">Today</span></div>
+   <div class="sg-metric-value"><b id="m-today">0</b><span id="m-today-u">min</span></div><span class="sg-stat-foot" id="m-today-f">Nothing saved yet</span></div>
+  <div class="sg-metric"><div class="sg-metric-head"><span class="sg-icon-chip"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i></span><span class="sg-stat-label">This week</span></div>
+   <div class="sg-metric-value"><b id="m-week">0</b><span id="m-week-u">of 10 h</span></div>
+   <div class="sg-meter" role="presentation"><span id="m-meter" style="--value:0%"></span></div><span class="sg-stat-foot" id="m-week-f">Set a goal in Settings</span></div>
+</div>
+
+<div id="pick" class="block"><h2 class="sg-cap">Study site</h2>
+ <div id="chips"></div>
+ <div class="row"><input id="site" class="sg-input" placeholder="Add a site, like udemy.com" aria-label="Add a study site"><button id="add" class="sg-btn" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add</button></div>
+</div>
+<div id="ctrl"></div>
+<div id="msg" class="sg-field-msg" role="status"></div>
+
+<section class="block"><h2 class="sg-cap">Saved today <span id="total" class="sg-mono total">0 min</span></h2>
+<ul id="list"></ul></section>
+
+<button id="send" class="sg-btn block-btn" type="button"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Send to Growth Hub</button>
+<div id="sendstat" class="sg-field-msg" role="status">Not sent yet.</div>
+
+<div class="sg-field block">
+  <label for="after">After I press Stop</label>
+  <div class="sg-select">
+   <select id="after">
+    <option value="quiet" data-icon="paper-plane" data-desc="Updates the tab you already have open">Send to my open Growth Hub tab</option>
+    <option value="open" data-icon="arrow-up-right-from-square" data-desc="Opens a new tab if it is closed">Send, and open Growth Hub</option>
+    <option value="none" data-icon="hand-pointer" data-desc="You press Send yourself">Do nothing</option>
+   </select>
+  </div>
+</div>
+
+<details id="settings"><summary><i class="fa-solid fa-gear" aria-hidden="true"></i> Settings</summary>
+ <section class="sg-group" aria-labelledby="set-study">
+  <header id="set-study">Study</header>
+  <div class="sg-row"><label for="goal"><strong>Weekly goal</strong><div class="sg-small">Hours of study per week</div></label>
+   <input id="goal" class="sg-input goal-in" type="number" inputmode="numeric" min="1" max="100" value="10"></div>
+ </section>
+
+ <section class="sg-group" aria-labelledby="set-appearance">
+  <header id="set-appearance">Appearance</header>
+  <div class="sg-row"><strong>Theme</strong>
+   <div class="sg-seg" role="group" aria-label="Theme">
+    <button type="button" data-sg-theme="system">System</button>
+    <button type="button" data-sg-theme="light">Light</button>
+    <button type="button" data-sg-theme="dark">Dark</button>
+   </div></div>
+  <div class="sg-row"><strong>Accent colour</strong>
+   <div class="sg-swatches" role="group" aria-label="Accent colour">
+    <button type="button" class="sg-swatch" data-sg-accent="teal" aria-label="Teal"></button>
+    <button type="button" class="sg-swatch" data-sg-accent="terracotta" aria-label="Terracotta"></button>
+    <button type="button" class="sg-swatch" data-sg-accent="blue" aria-label="Blue"></button>
+    <button type="button" class="sg-swatch" data-sg-accent="lavender" aria-label="Lavender"></button>
+   </div></div>
+  <div class="sg-row"><strong>Motion</strong>
+   <div class="sg-seg" role="group" aria-label="Motion">
+    <button type="button" data-sg-motion="full">Full</button>
+    <button type="button" data-sg-motion="calm">Calm</button>
+   </div></div>
+ </section>
+</details>
+
+<details><summary>Growth Hub address</summary>
+ <input id="hub" class="sg-input" placeholder="file:///.../web app/index.html or https://..." aria-label="Growth Hub address">
+ <div class="row"><button id="connect" class="sg-btn sm" type="button"><i class="fa-solid fa-link" aria-hidden="true"></i> Save address</button><button id="copy" class="sg-btn sm" type="button"><i class="fa-solid fa-copy" aria-hidden="true"></i> Copy data</button></div>
+ <div id="cmsg" class="sg-field-msg" role="status"></div>
+</details>
+<script src="popup.js"></script>
+</body></html>

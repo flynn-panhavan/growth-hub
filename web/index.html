@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Growth Hub</title>
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#208179">
+<!-- keep this first: applies the saved appearance before the page paints -->
+<script>try{var p=JSON.parse(localStorage.getItem("soft-glass.appearance"))||{},d=document.documentElement;if(p.theme==="light"||p.theme==="dark")d.dataset.theme=p.theme;if(p.accent)d.dataset.accent=p.accent;if(p.motion)d.dataset.motion=p.motion;if(p.kh===false)d.classList.add("hide-kh")}catch(e){}</script>
+<link rel="stylesheet" href="assets/vendor/soft-glass/vendor/fontawesome/css/fontawesome.min.css">
+<link rel="stylesheet" href="assets/vendor/soft-glass/vendor/fontawesome/css/solid.min.css">
+<link rel="stylesheet" href="assets/vendor/soft-glass/soft-glass.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/vendor/soft-glass/soft-glass.js" defer></script>
+</head>
+<body>
+<div class="sg-app">
+  <nav class="sg-side" id="nav" aria-label="Main" data-sg-nav>
+    <div class="sg-brand"><span class="sg-logo"><i class="fa-solid fa-seedling" aria-hidden="true"></i></span> Growth Hub</div>
+    <button type="button" class="sg-nav-b" data-a="nav" data-i="dash" aria-current="page"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Dashboard</span></button>
+    <button type="button" class="sg-nav-b" data-a="nav" data-i="study"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i><span>Study</span></button>
+    <button type="button" class="sg-nav-b" data-a="nav" data-i="career"><i class="fa-solid fa-briefcase" aria-hidden="true"></i><span>Career</span></button>
+    <button type="button" class="sg-nav-b" data-a="nav" data-i="profile"><i class="fa-solid fa-user" aria-hidden="true"></i><span>Profile</span></button>
+    <button type="button" class="sg-nav-b" data-a="nav" data-i="settings"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span></button>
+    <button type="button" class="sg-side-foot hub-user" id="side-user" data-a="nav" data-i="profile" aria-label="Open your profile"></button>
+  </nav>
+
+  <div class="sg-main">
+    <header class="sg-bar sg-glass sg-top">
+      <span class="sg-top-title" id="pagetitle">Dashboard</span>
+      <span class="top-actions"><span class="sg-badge plain" id="cloudstat" role="status" hidden></span>
+      <button class="hub-top-avatar" type="button" id="top-avatar" data-a="nav" data-i="profile" aria-label="Open your profile"></button>
+      <button class="sg-icon-btn" type="button" data-sg-theme-toggle aria-label="Dark mode" aria-pressed="false"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+      <button class="sg-icon-btn" type="button" id="signout-nav" data-cloud="signout" aria-label="Sign out" hidden><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i></button></span>
+    </header>
+
+    <main class="sg-page">
+      <div class="sg-stack">
+        <div class="sg-note warn" id="verifybar" hidden><i class="fa-solid fa-envelope-circle-check" aria-hidden="true"></i><div><span id="verifybar-t"></span> <button type="button" class="sg-link" data-cloud="verify">Resend email</button> <button type="button" class="sg-link" data-cloud="verified">I have verified</button></div></div>
+        <section id="dash" class="page on"></section>
+        <section id="study" class="page"></section>
+        <section id="career" class="page"></section>
+        <section id="profile" class="page"></section>
+        <section id="settings" class="page">
+          <div class="sg-page-head"><div><h1 class="sg-h1">Settings</h1><p class="sg-sub">Control how Growth Hub looks and works, keep your account secure and manage your data. Your name, photo and career details are on the <button type="button" class="sg-link" data-a="nav" data-i="profile">Profile</button> page.</p></div></div>
+
+          <div class="sg-grid cols-2 set-grid">
+            <div class="sg-stack">
+              <section class="sg-group" aria-labelledby="set-appearance">
+                <header id="set-appearance"><i class="fa-solid fa-palette" aria-hidden="true"></i> Appearance</header>
+                <div class="sg-row">
+                  <div><strong>Theme</strong><div class="sg-small">System follows your device.</div></div>
+                  <div class="sg-seg" role="group" aria-label="Theme">
+                    <button type="button" data-sg-theme="system"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i> System</button>
+                    <button type="button" data-sg-theme="light"><i class="fa-solid fa-sun" aria-hidden="true"></i> Light</button>
+                    <button type="button" data-sg-theme="dark"><i class="fa-solid fa-moon" aria-hidden="true"></i> Dark</button>
+                  </div>
+                </div>
+                <div class="sg-row">
+                  <div><strong>Accent colour</strong><div class="sg-small">Used for buttons and highlights.</div></div>
+                  <div class="sg-swatches" role="group" aria-label="Accent colour">
+                    <button type="button" class="sg-swatch" data-sg-accent="teal" aria-label="Teal"></button>
+                    <button type="button" class="sg-swatch" data-sg-accent="terracotta" aria-label="Terracotta"></button>
+                    <button type="button" class="sg-swatch" data-sg-accent="blue" aria-label="Blue"></button>
+                    <button type="button" class="sg-swatch" data-sg-accent="lavender" aria-label="Lavender"></button>
+                  </div>
+                </div>
+                <div class="sg-row">
+                  <div><strong>Motion</strong><div class="sg-small">Calm removes bounces and pulses.</div></div>
+                  <div class="sg-seg" role="group" aria-label="Motion">
+                    <button type="button" data-sg-motion="full">Full</button>
+                    <button type="button" data-sg-motion="calm">Calm</button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="sg-group" aria-labelledby="set-prefs">
+                <header id="set-prefs"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Study and dashboard</header>
+                <div class="sg-row">
+                  <div><label for="set-goal"><strong>Weekly study goal</strong></label><div class="sg-small">Hours you aim to study each week. Shown on your dashboard and Study page.</div></div>
+                  <div class="sg-select sm" style="width:min(180px,100%)">
+                    <select id="set-goal" name="goal"></select>
+                  </div>
+                </div>
+                <form class="sg-row motto-row" data-f="quote">
+                  <div class="motto-field">
+                    <label for="set-quote"><strong>Dashboard motto</strong></label>
+                    <div class="sg-small">Write your own line. Leave it empty to get a new daily quote.</div>
+                    <textarea class="sg-input" id="set-quote" name="q" rows="2" maxlength="140" placeholder="Example: One lab today is one skill tomorrow."></textarea>
+                    <div class="motto-actions"><span class="sg-small" id="set-quote-n" aria-live="polite">0 / 140</span><span><button type="button" class="sg-btn ghost sm" data-a="quotereset">Use daily quotes</button> <button type="submit" class="sg-btn primary sm">Save motto</button></span></div>
+                  </div>
+                </form>
+              </section>
+            </div>
+
+            <div class="sg-stack">
+              <section class="sg-group" aria-labelledby="set-security" data-cloud-only>
+                <header id="set-security"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Security</header>
+                <div class="sg-row"><div><strong>Password</strong><div class="sg-small">We email you a link to choose a new one.</div></div><button type="button" class="sg-btn sm" data-cloud="reset"><i class="fa-solid fa-key" aria-hidden="true"></i> Reset password</button></div>
+                <div class="sg-row"><div><strong>Sign out</strong><div class="sg-small">Ends your session on this device. Your data stays in your account.</div></div><button type="button" class="sg-btn danger-ghost sm" data-cloud="signout"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Sign out</button></div>
+                <div class="sg-row"><span class="sg-field-msg" id="acct-msg" role="status"></span></div>
+              </section>
+
+              <section class="sg-group" aria-labelledby="set-data">
+                <header id="set-data"><i class="fa-solid fa-database" aria-hidden="true"></i> Data and privacy</header>
+                <div class="sg-row">
+                  <div><strong>Storage</strong><div class="sg-small" id="set-storage-t">Checking...</div></div>
+                  <span class="sg-badge plain" id="set-storage-b"></span>
+                </div>
+                <div class="sg-row">
+                  <div><strong>Download a backup</strong><div class="sg-small">Save your profile, study, career and checklist data as a file.</div></div>
+                  <button type="button" class="sg-btn sm" data-a="export"><i class="fa-solid fa-download" aria-hidden="true"></i> Download</button>
+                </div>
+                <div class="sg-row">
+                  <div><strong>Restore from a backup</strong><div class="sg-small">Replaces your current data with a backup file.</div></div>
+                  <button type="button" class="sg-btn sm" data-a="importfile"><i class="fa-solid fa-upload" aria-hidden="true"></i> Choose file</button>
+                  <input type="file" id="set-file" accept="application/json,.json" hidden aria-label="Backup file">
+                </div>
+              </section>
+
+              <section class="sg-group is-danger" aria-labelledby="set-danger">
+                <header id="set-danger"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Danger zone</header>
+                <div class="sg-row">
+                  <div><strong>Delete all data</strong><div class="sg-small">Clears study sessions, tasks, applications, certificates and checklist. Your account, profile and settings stay.</div></div>
+                  <button type="button" class="sg-btn sm danger-outline" data-a="wipe"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Delete data</button>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="config/firebase-config.js"></script>
+<script src="assets/js/firebase-init.js"></script>
+<script src="assets/js/script.js"></script>
+<script src="assets/js/cloud.js"></script>
+</body>
+</html>

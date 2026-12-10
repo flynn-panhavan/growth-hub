@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Growth Hub Tracker",
+  "version": "1.4.0",
+  "description": "A manual study timer. Pick a site, press Start, and send your study time to Growth Hub.",
+  "permissions": [
+    "storage",
+    "alarms",
+    "tabs"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Growth Hub Tracker"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  }
+}
