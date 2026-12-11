@@ -5,7 +5,24 @@
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid"
+        ".write": "auth != null && auth.uid === $uid",
+        "hub": {
+          ".validate": "newData.hasChild('v') && newData.child('v').isNumber()",
+          "goal": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 168"
+          },
+          "quote": {
+            ".validate": "newData.isString() && newData.val().length <= 2000"
+          },
+          "profile": {
+            "photo": {
+              ".validate": "newData.isString() && newData.val().length <= 60000"
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     }
   }

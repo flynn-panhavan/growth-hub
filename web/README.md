@@ -57,6 +57,10 @@ Setup steps: [`../docs/FIREBASE_SETUP.md`](../docs/FIREBASE_SETUP.md).
 
 The extension opens your dashboard address with a `#sync=` payload. The page imports the sessions, skips duplicates, and sets its tab title so the extension can confirm delivery. If you are signed out, the dashboard asks you to sign in, then imports. A manual paste import is available on the Study page as a fallback.
 
+## Security
+
+See [`../SECURITY.md`](../SECURITY.md) for restricting the Firebase API key, database rules and hosting headers.
+
 ## Deploying
 
 `../firebase.json` publishes this folder to Firebase Hosting (`firebase deploy` from the project root).

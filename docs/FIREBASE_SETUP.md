@@ -32,3 +32,6 @@ In the extension popup > Growth Hub address, paste the new address (for example 
 
 ## Checking the rules
 In the Rules tab, use **Rules Playground** to confirm a signed-out read of `/users/anything` is denied, and that a signed-in user can read and write only their own `/users/<uid>`.
+
+## 6. Lock down the API key (do this once)
+A Firebase web `apiKey` is not a secret, but it should be restricted so it cannot be used for anything else. See [`../SECURITY.md`](../SECURITY.md) for the full checklist. In short: Google Cloud Console > APIs & Services > Credentials > open the key > set **Website restrictions** (HTTP referrers) and **API restrictions**.

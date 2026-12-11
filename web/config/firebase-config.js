@@ -1,5 +1,6 @@
 // Paste YOUR Firebase web app config here (Firebase console > Project settings > General > Your apps > Web app > Config).
 // These values are not secrets: access is protected by Authentication and by database.rules.json.
+// GitHub's secret scanner flags the apiKey anyway. Restrict it in Google Cloud Console (see SECURITY.md); do not rely on hiding it.
 // Until you replace the YOUR_... values, Growth Hub runs in local mode (data only in this browser, no sign-in).
 var firebaseConfig = {
   apiKey: "AIzaSyDhaHeuxJR7Q-3lhRT2pk8n1JzYRwhjWcY",
