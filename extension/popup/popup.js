@@ -4,7 +4,7 @@ const msg = (t) => { $('msg').textContent = t; };
 const store = chrome.storage.local;
 const el = (t) => (t ? (t.accum || 0) + (t.status === 'running' ? Date.now() - t.startedAt : 0) : 0);
 const fmt = (ms) => { const s = Math.floor(ms / 1000); return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, '0')).join(':'); };
-const key = (dt) => dt.toLocaleDateString('en-CA');
+const key = (dt) => dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
 const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
 const big = (min) => (min < 60 ? [String(min), 'min'] : [(Math.round(min / 6) / 10).toString(), 'h']);
 const dur = (sec) => { const m = Math.round(sec / 60); if (m < 60) return m + ' min'; const h = Math.floor(m / 60), r = m % 60; return r ? h + ' h ' + r + ' min' : h + ' h'; };

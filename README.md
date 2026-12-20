@@ -1,8 +1,8 @@
 # Growth Hub
 
-A personal study and career dashboard with a built-in study timer. An optional Chrome extension can time sessions elsewhere and send them to the dashboard.
+A personal study dashboard with a built-in study timer. An optional Chrome extension can time sessions elsewhere and send them to the dashboard.
 
-Built for self-learners (cybersecurity, English, and similar) who want one place to see study time, daily focus, job applications, certificates and CV readiness.
+Built for self-learners (cybersecurity, English, and similar) who want one place to see study time, daily focus and study progress.
 
 ## Features
 
@@ -11,12 +11,11 @@ Built for self-learners (cybersecurity, English, and similar) who want one place
 - **Daily focus:** set the one thing that matters today, plus a task list.
 - **Study timer:** start, pause and stop a timer in the app. A running timer shows in the top bar on every page and keeps counting if you close the tab. The extension is optional.
 - **Insights:** your best time of day, average study per weekday and a 12-week trend.
-- **Study log:** sessions by source (TryHackMe, Hack The Box, LetsDefend, Cisco NetAcad, YouTube, English practice), with search, filter, a 7-day chart and a weekly goal.
+- **Study log:** sessions by source (TryHackMe, Hack The Box, LetsDefend, Cisco NetAcad, YouTube, English practice), with search, filter, a 7-day / Mon–Sun chart (matched with the extension) and a weekly goal.
 - **Streaks and stats:** current streak, best streak, best week, and a source breakdown.
-- **Career:** job applications by status, certificate goals with target dates, and a CV and profile readiness checklist.
 - **Profile:** photo, headline, target role, target date, location and bio.
-- **Accounts and sync:** email and password sign-in, with real-time sync across devices through Firebase. Works without Firebase in local mode.
-- **Backup and restore:** download or restore all your data as JSON, with undo.
+- **Accounts and sync:** email and password sign-in, with real-time key-level diff sync across devices through Firebase. Works without Firebase in local mode.
+- **Backup and export:** download/restore JSON backups (with undo), plus **CSV session export** and a **Markdown weekly summary**.
 - **Appearance:** light, dark or system theme, four accent colours and a calm-motion option.
 
 **Tracker extension (`extension/`)**
@@ -97,6 +96,13 @@ growth-hub/
 
    Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked**, and select the `extension/` folder. In the popup, paste your dashboard address (for example `http://localhost:8000/index.html`) and press **Save address**.
 
+## Checks & maintenance
+
+```bash
+python3 scripts/check.py       # Validate JSON, CSP hashes, and JS syntax
+python3 scripts/sync-theme.py  # Sync Soft Glass theme from web/ to extension/
+```
+
 ## Deploy
 
 ```bash
@@ -123,8 +129,8 @@ firebase deploy
 ## Roadmap ideas
 
 - Publish the extension to the Chrome Web Store.
-- Installable PWA with offline support.
-- CSV export of study sessions.
+- Pomodoro focus timer & quick-start Dashboard widget.
+- Course / lab roadmap tracker & expanded Markdown study notes.
 
 ## Credits
 
@@ -132,4 +138,4 @@ UI built with the Soft Glass theme and [Font Awesome Free](https://fontawesome.c
 
 ## License
 
-No license has been chosen yet. Add a `LICENSE` file (for example MIT) before accepting contributions.
+Licensed under the [MIT License](LICENSE).

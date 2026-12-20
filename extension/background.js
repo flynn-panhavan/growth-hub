@@ -55,7 +55,7 @@ async function sendToHub(mode) {
   const { hub = '', daily = {} } = await chrome.storage.local.get(['hub', 'daily']);
   if (!hub) return setSend({ state: 'error', msg: 'Add your Growth Hub address first.' });
   const sessions = [], cutoff = Date.now() - 90 * 864e5;
-  for (const [date, doms] of Object.entries(daily)) if (new Date(date).getTime() >= cutoff)
+  for (const [date, doms] of Object.entries(daily)) if (new Date(date + 'T00:00:00').getTime() >= cutoff)
     for (const [domain, sec] of Object.entries(doms)) { const min = Math.round(sec / 60); if (min > 0) sessions.push({ id: `${date}:${domain}`, date, min, domain }); }
   if (!sessions.length) return setSend({ state: 'error', msg: 'Nothing saved yet. Press Stop and save first.' });
   await setSend({ state: 'sending', msg: 'Sending...' });

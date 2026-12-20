@@ -8,15 +8,166 @@
         ".write": "auth != null && auth.uid === $uid",
         "hub": {
           ".validate": "newData.hasChild('v') && newData.child('v').isNumber()",
+          "v": {
+            ".validate": "newData.isNumber() && newData.val() >= 1"
+          },
           "goal": {
             ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 168"
+          },
+          "weekMode": {
+            ".validate": "newData.isString() && (newData.val() === 'rolling' || newData.val() === 'calendar')"
           },
           "quote": {
             ".validate": "newData.isString() && newData.val().length <= 2000"
           },
           "profile": {
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            },
+            "headline": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "role": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            },
+            "location": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "bio": {
+              ".validate": "newData.isString() && newData.val().length <= 280"
+            },
+            "target": {
+              ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/))"
+            },
             "photo": {
               ".validate": "newData.isString() && newData.val().length <= 60000"
+            }
+          },
+          "one": {
+            "$date": {
+              ".validate": "$date.matches(/^\\d{4}-\\d{2}-\\d{2}$/) && newData.hasChildren(['t', 'done'])",
+              "t": {
+                ".validate": "newData.isString() && newData.val().length <= 200"
+              },
+              "done": {
+                ".validate": "newData.isBoolean()"
+              }
+            }
+          },
+          "tasks": {
+            "$idx": {
+              ".validate": "newData.hasChildren(['t', 'done'])",
+              "t": {
+                ".validate": "newData.isString() && newData.val().length <= 200"
+              },
+              "done": {
+                ".validate": "newData.isBoolean()"
+              }
+            }
+          },
+          "logs": {
+            "$idx": {
+              ".validate": "newData.hasChildren(['date', 'src', 'min'])",
+              "date": {
+                ".validate": "newData.isString() && newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)"
+              },
+              "src": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "min": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1440"
+              },
+              "note": {
+                ".validate": "newData.isString() && newData.val().length <= 200"
+              },
+              "id": {
+                ".validate": "newData.isString() && newData.val().length <= 100"
+              },
+              "auto": {
+                ".validate": "newData.isNumber() && newData.val() === 1"
+              },
+              "h": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 23"
+              }
+            }
+          },
+          "skip": {
+            "$idx": {
+              ".validate": "newData.isString() && newData.val().length <= 100"
+            }
+          },
+          "sync": {
+            "t": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            }
+          },
+          "activeRoadmapId": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "roadmaps": {
+            "$rIdx": {
+              ".validate": "newData.hasChildren(['id', 'title'])",
+              "id": {
+                ".validate": "newData.isString() && newData.val().length <= 60"
+              },
+              "title": {
+                ".validate": "newData.isString() && newData.val().length <= 100"
+              },
+              "targetRole": {
+                ".validate": "newData.isString() && newData.val().length <= 60"
+              },
+              "targetDate": {
+                ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/))"
+              },
+              "description": {
+                ".validate": "newData.isString() && newData.val().length <= 280"
+              },
+              "updatedAt": {
+                ".validate": "newData.isString() && newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)"
+              },
+              "phases": {
+                "$pIdx": {
+                  ".validate": "newData.hasChildren(['id', 'title'])",
+                  "id": {
+                    ".validate": "newData.isString() && newData.val().length <= 60"
+                  },
+                  "title": {
+                    ".validate": "newData.isString() && newData.val().length <= 100"
+                  },
+                  "goal": {
+                    ".validate": "newData.isString() && newData.val().length <= 260"
+                  },
+                  "target": {
+                    ".validate": "newData.isString() && newData.val().length <= 40"
+                  },
+                  "steps": {
+                    "$sIdx": {
+                      ".validate": "newData.hasChildren(['id', 'title', 'status'])",
+                      "id": {
+                        ".validate": "newData.isString() && newData.val().length <= 60"
+                      },
+                      "title": {
+                        ".validate": "newData.isString() && newData.val().length <= 120"
+                      },
+                      "src": {
+                        ".validate": "newData.isString() && newData.val().length <= 40"
+                      },
+                      "hours": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200"
+                      },
+                      "status": {
+                        ".validate": "newData.isString() && (newData.val() === 'todo' || newData.val() === 'doing' || newData.val() === 'done')"
+                      },
+                      "url": {
+                        ".validate": "newData.isString() && newData.val().length <= 400"
+                      },
+                      "note": {
+                        ".validate": "newData.isString() && newData.val().length <= 600"
+                      }
+                    }
+                  }
+                }
+              }
             }
           }
         },

@@ -1,11 +1,15 @@
 // Account + real-time sync for Growth Hub (Firebase Authentication + Realtime Database).
-// Data lives at users/<uid>/hub. script.js owns the data; this file only moves it and handles the account.
+// Data lives at users/<uid>/hub. Uses key-level update() diffs so independent edits
+// across devices (e.g., tasks on phone, study logs on laptop) do not overwrite each other.
 (function () {
   window.__cloud = true;
   var H = window.HUBFB, auth = H.auth, db = H.db, configured = H.state === "ok";
   var $ = function (id) { return document.getElementById(id); };
-  function note(t, bad) { var m = $("acct-msg"); if (m) { m.textContent = t || ""; m.className = "sg-field-msg" + (bad ? " bad" : t ? " ok" : ""); } }
-  var user = null, timer = null;
+  function note(t, bad) {
+    var m = $("acct-msg");
+    if (m) { m.textContent = t || ""; m.className = "sg-field-msg" + (bad ? " bad" : t ? " ok" : ""); }
+  }
+  var user = null, timer = null, lastSnapshot = null;
 
   function txt(id, t) { var e = $(id); if (e) e.textContent = t; }
   function account() {
@@ -39,28 +43,70 @@
   };
   function status(s) { if (window.hubStatus) window.hubStatus(s); }
 
+  // Build a minimal top-level patch so untouched sections are preserved on remote.
+  function diffHub(prev, next) {
+    var patch = {};
+    var changed = false;
+    var keys = {};
+    Object.keys(prev || {}).forEach(function (k) { keys[k] = true; });
+    Object.keys(next || {}).forEach(function (k) { keys[k] = true; });
+    Object.keys(keys).forEach(function (k) {
+      if (k === "v") return;
+      var a = JSON.stringify(prev ? prev[k] : undefined);
+      var b = JSON.stringify(next[k]);
+      if (a !== b) {
+        patch[k] = next[k] === undefined ? null : next[k];
+        changed = true;
+      }
+    });
+    if (changed) patch.v = next.v || 1;
+    return changed ? patch : null;
+  }
+
   if (!configured) { account(); window.hubBoot({ uid: "local", local: true }); return; }
 
   var started = false;
   auth.onAuthStateChanged(function (u) {
     if (!u) {
-      try { if (location.hash) sessionStorage.setItem("hubPendingSync", location.hash); } catch (_) {}
+      try { if (location.hash && /^#sync=/.test(location.hash)) sessionStorage.setItem("hubPendingSync", location.hash); } catch (_) {}
       location.replace("login.html"); return;
     }
     user = u; account();
     if (started) return; started = true;
     window.hubBoot({ uid: u.uid, name: u.displayName || "", email: u.email || "", created: (u.metadata && u.metadata.creationTime) || "" });
     var node = db.ref("users/" + u.uid + "/hub");
-    node.on("value", function (snap) { window.hubRemote(snap.val()); status("synced"); }, function () { status("error"); });
+    node.on("value", function (snap) {
+      var val = snap.val();
+      lastSnapshot = val ? JSON.parse(JSON.stringify(val)) : null;
+      window.hubRemote(val);
+      status("synced");
+    }, function () { status("error"); });
     db.ref(".info/connected").on("value", function (s) { status(s.val() ? "synced" : "offline"); });
     window.hubPush = function (data) {
       status("saving"); clearTimeout(timer);
-      timer = setTimeout(function () { node.set(data).then(function () { status("synced"); }, function () { status("error"); }); }, 250);
+      timer = setTimeout(function () {
+        var req;
+        if (!lastSnapshot) {
+          req = node.set(data);
+        } else {
+          var patch = diffHub(lastSnapshot, data);
+          if (!patch) { status("synced"); return; }
+          req = node.update(patch);
+        }
+        req.then(function () {
+          lastSnapshot = JSON.parse(JSON.stringify(data));
+          status("synced");
+        }, function () { status("error"); });
+      }, 250);
     };
   });
 
   // Account actions answer with a toast; reset and sign out ask first (Soft Glass SGS.act).
-  function errMsg(err) { return err && err.code === "auth/too-many-requests" ? "Too many requests. Wait a few minutes and try again." : "Check your connection and try again."; }
+  function errMsg(err) {
+    return err && err.code === "auth/too-many-requests"
+      ? "Too many requests. Wait a few minutes and try again."
+      : "Check your connection and try again.";
+  }
   function run(b, o) {
     note("");
     if (window.SGS) return window.SGS.act(Object.assign({ button: b, error: function (err) { return { title: "That did not work", message: errMsg(err) }; } }, o));
