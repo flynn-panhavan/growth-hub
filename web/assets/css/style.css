@@ -1755,3 +1755,25 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* About on the Settings page */
+.set-about {
+  display: grid;
+  gap: var(--page-gap);
+}
+
+@media (scripting: none) {
+  .sg-screen {
+    display: none;
+  }
+}
+
+/* Comfortable tap targets on phones */
+@media (max-width: 640px) {
+  .hub-top-avatar,
+  .sg-icon-btn,
+  .sg-select-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SOFT GLASS  v1.3  soft-glass.css   (the look of Lotus English)
+   SOFT GLASS  v1.8  soft-glass.css   (the look of Lotus English)
    One stylesheet: fonts, tokens, accents, base, components, feedback (toasts, confirm dialogs), app shell, dashboard, auth, landing, motion.
    <html data-accent="teal|terracotta|blue|lavender" data-theme="light|dark" data-motion="calm|full">
    All attributes are optional. Default: teal accent, warm ivory (light) or warm charcoal (dark), full spring motion.
@@ -51,7 +51,7 @@
   --shadow-lg:0 16px 36px -6px light-dark(rgba(45,30,20,.22),rgba(0,0,0,.65)),0 4px 12px -2px light-dark(rgba(0,0,0,.06),rgba(0,0,0,.4));
   --bevel:inset 0 1px 1px light-dark(rgba(255,255,255,.8),rgba(255,255,255,.07)),inset 0 -1px 1px light-dark(rgba(0,0,0,.03),rgba(0,0,0,.4));
 
-  --spring:cubic-bezier(.16,1,.3,1);
+  --ease:cubic-bezier(.16,1,.3,1);--spring:var(--ease);--ease-loop:cubic-bezier(.65,0,.35,1);--t-state:150ms;--t-enter:250ms;--t-collapse:500ms;--t-progress:700ms;
   --page-w:1100px;--page-gap:clamp(12px,1.6vw,16px)}
 
 /* ---------- 2. ACCENTS (teal is the default) ---------- */
@@ -212,7 +212,7 @@ textarea.sg-input{padding:12px 14px;min-height:96px;resize:vertical}
 .sg-switch input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
 
 .sg-seg{display:inline-flex;padding:3px;gap:2px;background:var(--surface-2);border-radius:var(--radius-sm);flex-wrap:wrap}
-.sg-seg button{border:0;background:transparent;padding:6px 12px;border-radius:8px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s}
+.sg-seg button{border:0;background:transparent;padding:6px 12px;border-radius:8px;font-weight:600;color:var(--muted);cursor:pointer;transition:background var(--t-state),color var(--t-state),box-shadow var(--t-state)}
 .sg-seg button:hover{color:var(--text)}
 .sg-seg button[aria-pressed="true"],.sg-seg button[aria-selected="true"]{background:var(--surface);color:var(--text);box-shadow:var(--shadow-sm)}
 
@@ -226,7 +226,7 @@ textarea.sg-input{padding:12px 14px;min-height:96px;resize:vertical}
 
 /* feedback */
 .sg-meter{height:6px;border-radius:var(--radius-pill);background:var(--surface-2);overflow:hidden}
-.sg-meter>span{display:block;height:100%;width:var(--value,0%);background:var(--accent);border-radius:inherit;transition:width .7s var(--spring)}
+.sg-meter>span{display:block;height:100%;width:100%;background:var(--accent);border-radius:inherit;clip-path:inset(0 calc(100% - var(--value,0%)) 0 0 round var(--radius-pill));transition:clip-path var(--t-progress) var(--ease)}
 .sg-meter.lg{height:10px}.sg-meter.lg>span{background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#fff))}
 .sg-note{display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);color:var(--accent-text);font-size:13px}
 .sg-note>i{margin-top:3px;flex:none}
@@ -235,7 +235,8 @@ textarea.sg-input{padding:12px 14px;min-height:96px;resize:vertical}
 .sg-empty>i{font-size:26px}.sg-empty b{color:var(--text);font-size:16px}
 
 /* glass: floating chrome only (bars, menus, dialogs, toasts), never content cards */
-.sg-glass{background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--glass-border)}
+.sg-glass{background:color-mix(in srgb,var(--surface) 96%,transparent);border:1px solid var(--glass-border)}
+.sg-bar.sg-glass{background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .sg-bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:8px;padding:10px 14px}
 .sg-bar.is-flat{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:var(--border)}
 .sg-menu{position:absolute;z-index:20;min-width:200px;padding:6px;border-radius:14px;box-shadow:var(--shadow-lg),var(--bevel);animation:sg-drop .22s var(--spring);transform-origin:top center}
@@ -263,9 +264,9 @@ textarea.sg-input{padding:12px 14px;min-height:96px;resize:vertical}
 /* dialogs: a native <dialog class="sg-dialog sg-glass"> (focus trap and Escape come free). SGS.confirm builds one for you. */
 .sg-scrim{position:fixed;inset:0;z-index:50;background:var(--scrim)}
 .sg-dialog{position:fixed;inset:0;margin:auto;z-index:51;width:min(460px,calc(100% - 32px));height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;padding:22px;border:1px solid var(--glass-border);border-radius:var(--radius-lg);color:var(--text);box-shadow:var(--shadow-lg),var(--bevel);animation:sg-dlg-in .35s var(--spring)}
-.sg-dialog.sg-glass{background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}
+.sg-dialog.sg-glass{background:var(--surface)}
 .sg-dialog[data-tone="danger"]{border-color:var(--danger-border)}.sg-dialog[data-tone="warn"]{border-color:var(--warn-border)}
-.sg-dialog::backdrop{background:var(--scrim);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:sg-fade .25s ease-out}
+.sg-dialog::backdrop{background:var(--scrim);animation:sg-fade .25s ease-out}
 .sg-dialog.is-closing{animation:sg-dlg-out .18s ease-in forwards}
 .sg-dialog.is-closing::backdrop{animation:sg-fade-out .18s ease-in forwards}
 .sg-modal{overflow:hidden;scrollbar-gutter:stable}
@@ -335,7 +336,7 @@ textarea.sg-input{padding:12px 14px;min-height:96px;resize:vertical}
 .sg-week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end}
 .sg-day{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted)}
 .sg-day i{display:block;width:100%;height:56px;border-radius:9px;background:var(--surface-2);position:relative;overflow:hidden}
-.sg-day i::after{content:"";position:absolute;inset:auto 0 0 0;height:var(--h,0%);background:var(--accent);border-radius:inherit;transition:height .7s var(--spring)}
+.sg-day i::after{content:"";position:absolute;inset:0;background:var(--accent);clip-path:inset(calc(100% - var(--h,0%)) 0 0 0 round 9px);transition:clip-path var(--t-progress) var(--ease)}
 .sg-day.today i{outline:2px solid var(--accent);outline-offset:-2px}.sg-day.today{color:var(--accent-text)}
 
 /* list rows inside a panel (lessons, units): hover wash, number chip, status */
@@ -351,9 +352,9 @@ textarea.sg-input{padding:12px 14px;min-height:96px;resize:vertical}
 .sg-auth{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:100vh;background:var(--bg)}
 .sg-brand-panel{position:sticky;top:0;align-self:start;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;gap:28px;padding:clamp(28px,4.5vw,60px);color:#fff;background:var(--brand-gradient)}
 .sg-brand-panel>*{position:relative;z-index:2}
-.sg-orb{position:absolute;z-index:0!important;border-radius:50%;filter:blur(60px);opacity:.55;pointer-events:none}
-.sg-orb.o1{width:420px;height:420px;left:-120px;top:-140px;background:radial-gradient(circle,rgba(255,255,255,.55),transparent 68%)}
-.sg-orb.o2{width:380px;height:380px;right:-120px;bottom:-100px;background:radial-gradient(circle,rgba(0,0,0,.35),transparent 70%)}
+.sg-orb{position:absolute;z-index:0!important;border-radius:50%;opacity:.55;pointer-events:none}
+.sg-orb.o1{width:420px;height:420px;left:-120px;top:-140px;background:radial-gradient(circle,rgba(255,255,255,.4),rgba(255,255,255,.14) 40%,transparent 72%)}
+.sg-orb.o2{width:380px;height:380px;right:-120px;bottom:-100px;background:radial-gradient(circle,rgba(0,0,0,.26),rgba(0,0,0,.1) 40%,transparent 72%)}
 .sg-brand-panel .sg-logo{background:rgba(255,255,255,.2);box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 6px 16px -6px rgba(0,0,0,.3)}
 .sg-brand-name{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;letter-spacing:-.01em}
 .sg-pitch h2{margin:0 0 12px;font-size:clamp(30px,3.4vw,46px);line-height:1.08;letter-spacing:-.03em;font-weight:800;max-width:14ch}
@@ -361,7 +362,7 @@ textarea.sg-input{padding:12px 14px;min-height:96px;resize:vertical}
 .sg-pitch ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
 .sg-pitch li{display:flex;align-items:center;gap:14px;font-weight:600}
 .sg-pitch li>i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 1px rgba(255,255,255,.3);flex:none}
-.sg-float-card{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);box-shadow:0 18px 40px -16px rgba(0,0,0,.4),inset 0 1px 1px rgba(255,255,255,.3);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);max-width:300px}
+.sg-float-card{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);box-shadow:0 18px 40px -16px rgba(0,0,0,.4),inset 0 1px 1px rgba(255,255,255,.3);max-width:300px}
 .sg-float-card small{display:block;font-size:12px;opacity:.9}.sg-float-card b{font-size:14px;font-weight:700}
 .sg-float-card .sg-meter{background:rgba(255,255,255,.22)}.sg-float-card .sg-meter>span{background:#fff}
 .sg-auth-main{display:grid;place-items:center;padding:clamp(20px,4vw,48px);background:radial-gradient(900px 500px at 85% -10%,rgba(var(--accent-rgb),.09),transparent 60%),radial-gradient(700px 400px at 0% 110%,rgba(var(--accent-rgb),.06),transparent 60%),var(--bg)}
@@ -384,20 +385,26 @@ textarea.sg-input{padding:12px 14px;min-height:96px;resize:vertical}
 @keyframes sg-shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes sg-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes sg-pulse{50%{opacity:.35;transform:scale(.8)}}
-.sg-stagger>*{animation:sg-rise .5s var(--spring) both;animation-delay:calc(var(--n,0)*60ms)}
+.sg-stagger>*{animation:sg-rise .5s var(--spring) both;animation-delay:calc(min(var(--n,0),8)*60ms)}
 .sg-pop{animation:sg-pop2 .5s var(--spring)}.sg-shake{animation:sg-shake .4s}
 .sg-float{animation:sg-bob 6s ease-in-out infinite}
 .sg-pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);animation:sg-pulse 1.8s ease-in-out infinite}
 /* calm motion: keep rise, tabs, meters; drop pop, shake, bob, pulse */
 :root[data-motion="calm"] :is(.sg-pop,.sg-shake,.sg-float,.sg-pulse){animation:none}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.sg-toast-bar{display:none}}
+/* reduced motion: one block for the system setting and one for Appearance > Reduced (keep in step). Durations collapse to near zero, so end states still apply. */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important;transition-delay:0s!important;scroll-behavior:auto!important}.sg-toast-bar{display:none}}
+:root[data-motion="reduce"] *,:root[data-motion="reduce"] *::before,:root[data-motion="reduce"] *::after,:root[data-motion="reduce"] *::backdrop{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important;transition-delay:0s!important}
+:root[data-motion="reduce"] .sg-toast-bar{display:none}
+/* page-to-page fade for multi-page apps (Chromium; ignored elsewhere) */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:var(--t-enter);animation-timing-function:var(--ease)}}
+:root[data-motion="reduce"]::view-transition-group(*),:root[data-motion="reduce"]::view-transition-old(*),:root[data-motion="reduce"]::view-transition-new(*){animation-duration:.001ms}
 
 /* ---------- 8. RESPONSIVE ---------- */
 @media (max-width:1020px){.sg-grid.main-side{grid-template-columns:1fr}}
 @media (max-width:900px){.sg-auth{grid-template-columns:1fr}.sg-brand-panel{display:none}}
 @media (max-width:820px){
   .sg-app{grid-template-columns:1fr}
-  .sg-side{position:fixed;inset:auto 0 0 0;height:auto;z-index:20;flex-direction:row;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));border-width:1px 0 0 0;gap:0;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  .sg-side{position:fixed;inset:auto 0 0 0;height:auto;z-index:20;flex-direction:row;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));border-width:1px 0 0 0;gap:0;background:var(--surface)}
   .sg-brand,.sg-side-foot,.sg-nav-b small{display:none}
   .sg-nav-b{flex-direction:column;gap:2px;font-size:12px;padding:6px 12px;text-align:center}
   .sg-page{padding-top:20px;padding-bottom:110px}
@@ -474,3 +481,230 @@ details.sg-panel .sg-panel-body{padding-top:14px}
   .sg-form-grid>.sg-field:first-child{grid-column:1/-1}
   .sg-daygroup-h,.sg-rows .sg-row{padding-left:14px;padding-right:14px}
 }
+
+/* ===== v1.4: identity (avatar, user card), profile page, settings polish ===== */
+.sg-avatar{display:inline-grid;place-items:center;flex:none;overflow:hidden;width:40px;height:40px;border-radius:50%;background:var(--logo-gradient);color:var(--on-accent);font-size:15px;font-weight:800;letter-spacing:.02em;box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--border-strong)}
+.sg-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.sg-avatar.sm{width:34px;height:34px;font-size:13px}.sg-avatar.lg{width:72px;height:72px;font-size:26px}.sg-avatar.xl{width:88px;height:88px;font-size:32px}
+a.sg-side-foot,button.sg-side-foot{width:100%;font:inherit;font-size:13px;color:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s}
+a.sg-side-foot:hover,button.sg-side-foot:hover{background:var(--hover);border-color:var(--border-strong)}
+.sg-user-t{display:flex;flex-direction:column;min-width:0}
+.sg-user-t strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.sg-user-t small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px}
+.sg-top-avatar{display:none;align-items:center;justify-content:center;min-width:38px;min-height:38px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;text-decoration:none}
+@media (max-width:820px){.sg-top-avatar{display:inline-flex}}
+
+/* profile header card: put it on `sg-card sg-hero sg-profile` */
+.sg-profile{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(220px,300px);gap:18px 24px;align-items:center}
+.sg-profile-name{margin:0;font-size:clamp(20px,2.6vw,26px);font-weight:800;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}
+.sg-profile-headline{margin:4px 0 0;color:var(--text-2);font-size:15px;overflow-wrap:anywhere}
+.sg-profile-headline.is-empty{color:var(--muted);font-style:italic}
+.sg-profile-meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;color:var(--muted);font-size:13px}
+.sg-profile-meta i{margin-right:7px;color:var(--accent-text)}
+.sg-profile-bio{margin:12px 0 0;max-width:62ch;color:var(--text-2);font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.sg-profile-meter{display:flex;flex-direction:column;gap:8px;padding-left:24px;border-left:1px solid var(--border)}
+.sg-profile-meter-h{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700}
+.sg-profile-meter-h b{font-size:20px;font-variant-numeric:tabular-nums}
+@media (max-width:900px){.sg-profile{grid-template-columns:auto minmax(0,1fr)}.sg-profile-meter{grid-column:1/-1;padding:14px 0 0;border-left:0;border-top:1px solid var(--border)}}
+@media (max-width:480px){.sg-profile{grid-template-columns:1fr;justify-items:start}}
+
+/* photo row, two-column form grid, character counter */
+.sg-photo-row{display:flex;align-items:center;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.sg-photo-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sg-form-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sg-form-grid.cols-2>.sg-field:first-child{grid-column:auto}
+.sg-form-grid.cols-2>.sg-span-all{grid-column:1/-1}
+@media (max-width:560px){.sg-form-grid.cols-2{grid-template-columns:1fr}.sg-photo-row{align-items:flex-start}}
+.sg-count{display:flex;justify-content:flex-end;font-size:12px;color:var(--muted)}
+.sg-field textarea.sg-input{font:inherit;line-height:1.5}
+
+/* settings groups: icon in the header, optional caps header, rows that wrap on phones */
+.sg-group>header{display:flex;align-items:center;gap:8px}
+.sg-group>header>i{width:14px;text-align:center;color:var(--accent-text)}
+.sg-group.is-danger>header>i{color:inherit}
+.sg-group.is-caps>header{padding-top:11px;padding-bottom:11px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.sg-group>.sg-row{flex-wrap:wrap}
+.sg-group>.sg-row>div:first-child{flex:1 1 200px;min-width:0}
+.sg-group .sg-btn,.sg-group .sg-seg button{white-space:nowrap}
+.sg-group .sg-seg{flex:none;flex-wrap:nowrap}
+.sg-row.is-stack{display:block}
+.sg-sub .sg-link,.sg-small .sg-link{padding:0;font:inherit;font-weight:700;vertical-align:baseline}
+@media (max-width:820px),(pointer:coarse){.sg-btn.sm,.sg-seg button{min-height:38px}.sg-swatch{width:38px;height:38px}}
+.sg-switch input{inset:-9px -4px} /* bigger hit area, the visible switch stays 40x22 */
+
+/* user menu */
+.sg-pop{position:relative;display:inline-block}.sg-pop>.sg-menu{top:calc(100% + 6px);right:0}
+.sg-pop>[data-sg-menu]:not(.sg-btn){border:0;background:none;padding:0;cursor:pointer;min-width:38px;min-height:38px;border-radius:50%}
+a.sg-menu-item{text-decoration:none;color:inherit}
+/* ink on the brand panel chip */
+.sg-float-card .sg-icon-chip{background:rgba(255,255,255,.22);color:#fff}
+
+/* data table, toolbar, pager */
+.sg-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.sg-toolbar .grow{flex:1 1 220px;width:auto;min-width:0}
+.sg-toolbar-count{margin-right:auto;color:var(--muted);font-size:13px}
+.sg-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow-sm)}
+.sg-table{width:100%;border-collapse:collapse;text-align:left}.sg-table th,.sg-table td{padding:11px 16px;text-align:left}
+.sg-table th{background:var(--surface-2);color:var(--text-2);font-size:12px}.sg-table tbody tr+tr>td{border-top:1px solid var(--border)}
+.sg-table tbody tr:hover{background:var(--hover)}.sg-table .num{text-align:right}
+.sg-pager{display:flex;flex-wrap:wrap;gap:4px}.sg-pager button{min-width:38px;height:38px;border:1px solid transparent;border-radius:12px;background:none;color:var(--text-2);cursor:pointer;font:inherit}
+.sg-pager button:hover{background:var(--hover)}.sg-pager button[aria-current="page"]{background:var(--accent-soft);color:var(--text);border-color:var(--accent)}
+
+/* ==== v1.5: tabs for any number of options, compact tabs, selectable chips, trailing action in a search field ==== */
+.sg-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.sg-tabs button i{transition:transform .4s var(--spring)}.sg-tabs button[aria-selected="true"] i{transform:scale(1.15)}
+/* .sg-tabs.sm: a compact sliding control for a row or toolbar (settings rows, filters). Works with any number of buttons:
+   soft-glass.js sets --n (button count) and --i (selected index); without the script set both by hand. */
+.sg-tabs.sm{padding:3px;border-radius:var(--radius-sm)}
+.sg-tabs.sm::before{top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/var(--n));border-radius:8px}
+.sg-tabs.sm button{height:32px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:600}
+/* .sg-chips > .sg-chip: filter chips. A button with aria-pressed toggles; a span is a plain label. Optional count: <span class="sg-chip-n">12</span> */
+.sg-chips{display:flex;flex-wrap:wrap;gap:8px}
+.sg-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border:1px solid var(--border-strong);border-radius:var(--radius-pill);background:var(--surface);color:var(--text-2);font:inherit;font-size:13px;font-weight:600;line-height:1.2;transition:background .15s,color .15s,border-color .15s}
+button.sg-chip{cursor:pointer}button.sg-chip:hover{background:var(--hover);color:var(--text)}
+.sg-chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-text)}
+.sg-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sg-chip:disabled{opacity:.5;cursor:not-allowed}
+.sg-chip-n{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted)}
+.sg-chip[aria-pressed="true"] .sg-chip-n{color:inherit}
+/* .sg-icon-field with an action inside the input's right edge (clear, voice, submit): <button class="sg-icon-btn sg-icon-end"> after the input */
+.sg-icon-end{position:absolute;right:4px;top:50%;translate:0 -50%}
+.sg-icon-field:has(>.sg-icon-end) .sg-input{padding-right:48px}
+@media (max-width:820px),(pointer:coarse){.sg-chip{min-height:38px}.sg-tabs.sm button{height:38px}}
+:root[data-motion="calm"] .sg-tabs button i{transform:none}
+@media (prefers-reduced-motion:reduce){.sg-tabs button i{transition:none}}
+
+/* loading skeleton */
+.sg-skel{border-radius:8px;background:var(--surface-2);animation:sg-skel 1.2s ease-in-out infinite alternate}
+@keyframes sg-skel{to{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.sg-skel{animation:none}}
+
+/* ==== v1.6: file import (upload zone, upload button, page-wide drop) ==== */
+/* <label class="sg-upload"><input class="sg-upload-input" type="file" multiple accept=".pdf,.epub"> icon + text + button </label>
+   The label opens the file dialog; soft-glass.js adds drag and drop, a type and size check, and SGS.upload.progress(). */
+.sg-upload-input{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sg-upload{position:relative;display:flex;align-items:center;gap:14px;padding:16px 18px;border:1.5px dashed var(--border-strong);border-radius:var(--radius);background:var(--surface);color:var(--text);cursor:pointer;transition:border-color .15s,background .15s,box-shadow .2s}
+.sg-upload:hover{border-color:var(--accent);background:var(--highlight-gradient)}
+.sg-upload:has(.sg-upload-input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.sg-upload.is-drag{border-style:solid;border-color:var(--accent);background:var(--accent-soft);box-shadow:var(--ring)}
+.sg-upload .sg-icon-chip{flex:none}
+.sg-upload-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.sg-upload-t strong{font-size:14px;font-weight:700}
+.sg-upload-t small{color:var(--muted);font-size:12.5px;line-height:1.4}
+.sg-upload .sg-meter{display:none;margin-top:6px}
+.sg-upload.is-busy{cursor:progress;pointer-events:none;border-style:solid;border-color:var(--border-strong)}
+.sg-upload.is-busy .sg-meter{display:block}
+.sg-upload.sm{padding:10px 14px;gap:10px}
+@media (max-width:560px){.sg-upload{flex-wrap:wrap}.sg-upload>.sg-btn{width:100%}}
+/* Button form for a top bar or toolbar: <label class="sg-btn primary sg-upload-btn"><input class="sg-upload-input" type="file"> <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Import files </label> (drop "primary" when another button on the screen is the primary one) */
+.sg-upload-btn{cursor:pointer;position:relative}
+.sg-upload-btn:has(.sg-upload-input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.sg-upload-btn.is-drag{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-text)}
+.sg-upload-btn.is-busy{pointer-events:none;opacity:.7}
+/* Full-page drop target, made by SGS.upload.page(input) while files are dragged over the window */
+.sg-upload-page{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:24px;background:var(--scrim);pointer-events:none;animation:sg-fade .15s ease-out}
+.sg-upload-page-card{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:420px;padding:36px 32px;border:2px dashed var(--accent);border-radius:var(--radius-lg);background:var(--surface);box-shadow:var(--shadow-lg);text-align:center}
+.sg-upload-page-card .sg-icon-chip{width:56px;height:56px;font-size:22px}
+.sg-upload-page-card strong{font-size:18px}
+.sg-upload-page-card span{color:var(--muted);font-size:13.5px}
+@media (prefers-reduced-motion:reduce){.sg-upload,.sg-upload-page{animation:none;transition:none}}
+:root[data-motion="calm"] .sg-upload-page{animation:none}
+
+/* ---------- performance ---------- */
+@media (prefers-reduced-transparency:reduce){.sg-glass,.sg-bar.sg-glass{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* cards are contained, except ones holding a popup that must be able to overflow */
+.sg-card:not(:has(.sg-menu,.sg-pop,.sg-tip,[data-sg-tip],[data-sg-menu],dialog)){contain:layout paint}
+/* opt-in for long sections below the fold */
+.sg-cv{content-visibility:auto;contain-intrinsic-size:auto 400px}
+/* set by the script: no looping work in a hidden tab or off screen */
+:root.sg-hidden *,:root.sg-hidden *::before,:root.sg-hidden *::after,.sg-offscreen,.sg-offscreen *,.sg-offscreen::before,.sg-offscreen::after,.sg-offscreen *::before,.sg-offscreen *::after{animation-play-state:paused!important}
+/* your own logo in the logo tile: <span class="sg-logo"><img src="icon.svg" alt=""></span> */
+.sg-logo img{width:100%;height:100%;object-fit:contain;border-radius:inherit}
+
+/* ---------- page swap: bars stay still, only the page moves ---------- */
+@media (prefers-reduced-motion:no-preference){
+  body>.sg-bar,.sg-top{view-transition-name:sg-top}
+  .sg-side{view-transition-name:sg-side}
+  .sg-page:not([hidden]){view-transition-name:sg-page}
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+  ::view-transition-old(sg-page){animation:sg-page-out .12s ease-in both}
+  ::view-transition-new(sg-page){animation:sg-page-in .24s var(--ease) .08s both}
+  :root[data-swap="back"]::view-transition-new(sg-page){animation-name:sg-page-back}
+}
+@keyframes sg-page-out{to{opacity:0}}
+@keyframes sg-page-in{from{opacity:0;transform:translateY(8px)}}
+@keyframes sg-page-back{from{opacity:0;transform:translateY(-8px)}}
+/* a swapped page arrives once: no second entrance animation */
+:root.sg-swapped .sg-stagger>*{animation:none}
+[data-sg-view] h1:focus{outline:none}
+
+/* ---------- settings layout: section menu beside one group at a time ---------- */
+.sg-settings{display:grid;grid-template-columns:210px minmax(0,1fr);gap:32px;align-items:start;margin-top:8px}
+.sg-settings-nav{position:sticky;top:80px;display:grid;gap:4px}
+.sg-settings-nav a{display:flex;align-items:center;gap:10px;min-height:40px;padding:8px 12px;border-radius:10px;color:var(--text-2);font-weight:600;text-decoration:none}
+.sg-settings-nav a:hover{background:var(--surface-2)}
+.sg-settings-nav a[aria-current]{background:var(--accent-soft);color:var(--accent-text)}
+.sg-settings-nav i{width:18px;text-align:center}
+.sg-settings-body{min-width:0}
+.sg-settings-head{margin-bottom:12px}
+.sg-settings-head h2{margin:0 0 2px;font-size:18px}
+.sg-settings-head h2:focus{outline:none}
+.sg-settings-head p{margin:0;color:var(--muted)}
+.sg-settings-back{display:none}
+@media (min-width:821px){body:has(.sg-settings) .sg-top-title{visibility:hidden}}
+@media (max-width:700px){
+  .sg-settings{grid-template-columns:minmax(0,1fr);gap:0}
+  .sg-settings-nav{position:static}
+  .sg-settings-nav a{min-height:52px;background:var(--surface);border:1px solid var(--border)}
+  .sg-settings-nav a::after{content:"\203A";margin-left:auto}
+  .sg-settings-nav a[aria-current]{background:var(--surface);color:var(--text-2)}
+  .sg-settings:not(.is-open) .sg-settings-body,.sg-settings.is-open .sg-settings-nav{display:none}
+  .sg-settings-back{display:inline-flex;margin-bottom:12px;min-height:40px}
+}
+@media (prefers-reduced-motion:no-preference){.sg-page:has(.sg-settings){view-transition-name:none}.sg-settings-body{view-transition-name:sg-page}}
+@media (max-width:700px){.sg-settings .sg-row{flex-wrap:wrap}.sg-settings .sg-row>div:first-child{flex:1 1 200px}}
+
+/* ---------- profile layout ---------- */
+.sg-avatar-edit{position:relative;display:inline-block;flex:none}
+.sg-avatar-edit>button{position:absolute;right:-6px;bottom:-6px;width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text);box-shadow:var(--shadow-md);cursor:pointer}
+.sg-avatar-big{width:88px;height:88px;font-size:28px;overflow:hidden}
+.sg-avatar-big img{width:100%;height:100%;object-fit:cover}
+.sg-profile-head{display:flex;flex-wrap:wrap;align-items:center;gap:20px;padding:20px;margin-bottom:20px}
+.sg-profile-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:start}
+.sg-profile-col{display:grid;gap:20px;min-width:0}
+.sg-profile-card{padding:18px}
+.sg-profile-card h2{margin:0 0 12px}
+.sg-profile-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sg-profile-fields .sg-field{display:grid;gap:6px;align-content:start}
+.sg-profile-fields .sg-input{width:100%}
+.sg-profile-fields .sg-wide{grid-column:1/-1}
+.sg-savebar{position:sticky;bottom:12px;z-index:5;display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow-md)}
+.sg-savebar-t{margin-right:auto;color:var(--muted);font-size:13px}
+@media (min-width:821px){body:has(.sg-savebar) .sg-top-title{visibility:hidden}}
+@media (max-width:820px){.sg-app .sg-savebar{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:700px){.sg-profile-grid,.sg-profile-fields{grid-template-columns:minmax(0,1fr)}}
+
+/* ==== loading screen: first child of <body>, see QUICKSTART "Loading screen" ==== */
+.sg-screen{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:24px;text-align:center;overflow:hidden;background:radial-gradient(700px 460px at 85% -10%,rgba(var(--accent-rgb),.16),transparent 62%),radial-gradient(620px 420px at 0% 110%,rgba(var(--accent-rgb),.12),transparent 62%),var(--bg);transition:opacity .35s var(--ease),visibility .35s}
+.sg-screen.is-done{opacity:0;visibility:hidden}
+.sg-booted .sg-screen:not([data-sg-loader="manual"]),.sg-nojs .sg-screen{display:none}
+.sg-screen-box{display:grid;justify-items:center;gap:14px;width:min(280px,100%)}
+.sg-screen-mark{position:relative;display:grid;place-items:center;width:112px;height:112px;margin-bottom:6px}
+.sg-screen-mark::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--accent-soft);border-top-color:var(--accent);animation:sg-spin 1s linear infinite}
+.sg-screen-mark img{width:68px;height:68px;border-radius:20px;box-shadow:var(--btn-shadow);animation:sg-screen-breathe 2s var(--ease-loop) infinite}
+.sg-screen-line{width:180px;height:4px;border-radius:var(--radius-pill);background:var(--surface-2);overflow:hidden}
+.sg-screen-line span{display:block;width:40%;height:100%;border-radius:inherit;background:var(--accent-gradient);animation:sg-screen-slide 1.3s var(--ease-loop) infinite}
+@keyframes sg-screen-slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){.sg-screen-mark::before,.sg-screen-mark img,.sg-screen-line span{animation:none}.sg-screen-line span{width:100%;opacity:.5}}
+:root[data-motion="reduce"] .sg-screen-line span{width:100%;opacity:.5}
+@keyframes sg-screen-breathe{50%{transform:scale(.92)}}
+
+/* About: app card beside "Good to know" */
+.sg-about { display: grid; gap: 16px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
+.sg-about-app { display: flex; align-items: center; gap: 18px; }
+.sg-about-app img { width: 72px; height: 72px; flex: none; border-radius: 18px; }
+.sg-about-name { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+.sg-about-tips { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 16px; }
+.sg-about-tips li { display: flex; align-items: flex-start; gap: 14px; }
+.sg-about-tips .sg-icon-chip { width: 36px; height: 36px; flex: none; border-radius: 10px; font-size: 15px; }
+.sg-about-tips p, .sg-about-app p { margin: 2px 0 0; color: var(--muted); }
+.sg-about > .sg-card { padding: 24px; margin: 0; }

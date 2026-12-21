@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0
+
+### Changed
+
+- Updated the Soft Glass theme to v1.8 (website and extension): smoother, lighter motion.
+
+### Added
+
+- Loading screen on every page.
+- About card in Settings (website and extension). Extension is now 1.6.0.
+
 ## 1.2.0
 
 ### Added

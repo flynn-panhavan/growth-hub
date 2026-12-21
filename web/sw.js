@@ -4,7 +4,7 @@
    - Theme, fonts and icons (assets/vendor, assets/icons): saved copy first, they rarely change.
    - It never touches other sites (Firebase, Google) and never touches anything except GET requests.
    Change VERSION when you deploy, so old saved copies are removed. */
-const VERSION = 'v1.2.0';
+const VERSION = 'v1.3.0';
 const CACHE = 'growth-hub-' + VERSION;
 const SHELL = [
   'index.html',

@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#208179">
 <!-- keep this first: applies the saved appearance before the page paints -->
-<script>try{var p=JSON.parse(localStorage.getItem("soft-glass.appearance"))||{},d=document.documentElement;if(p.theme==="light"||p.theme==="dark")d.dataset.theme=p.theme;if(p.accent)d.dataset.accent=p.accent;if(p.motion)d.dataset.motion=p.motion;if(p.kh===false)d.classList.add("hide-kh")}catch(e){}</script>
+<script>try{var p=JSON.parse(localStorage.getItem("soft-glass.appearance"))||{},d=document.documentElement;if(p.theme==="light"||p.theme==="dark")d.dataset.theme=p.theme;if(p.accent)d.dataset.accent=p.accent;if(p.motion)d.dataset.motion=p.motion;if(p.kh===false)d.classList.add("hide-kh")}catch(e){};(function(d){try{if(sessionStorage.getItem("sg-booted"))d.classList.add("sg-booted")}catch(e){}setTimeout(function(){if(!window.sgLoader)d.classList.add("sg-nojs")},8000)})(document.documentElement)</script>
 <link rel="stylesheet" href="assets/vendor/soft-glass/vendor/fontawesome/css/fontawesome.min.css">
 <link rel="stylesheet" href="assets/vendor/soft-glass/vendor/fontawesome/css/solid.min.css">
 <link rel="stylesheet" href="assets/vendor/soft-glass/soft-glass.css">
@@ -17,6 +17,15 @@
 <script src="assets/vendor/soft-glass/soft-glass.js" defer></script>
 </head>
 <body>
+<div class="sg-screen" data-sg-loader>
+  <div class="sg-screen-box" role="status">
+    <div class="sg-screen-mark"><img src="assets/icons/favicon.svg" alt=""></div>
+    <div class="sg-h3">App name</div>
+    <div class="sg-screen-line" aria-hidden="true"><span></span></div>
+    <div class="sg-small" data-sg-loader-text>Loading…</div>
+    <div class="sg-kh" lang="km">សូមរង់ចាំបន្តិច</div>
+  </div>
+</div>
 <div class="sg-auth">
   <section class="sg-brand-panel" aria-label="About Growth Hub">
     <span class="sg-orb o1" aria-hidden="true"></span><span class="sg-orb o2" aria-hidden="true"></span>

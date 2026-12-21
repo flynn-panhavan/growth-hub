@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#208179">
 <!-- keep this first: applies the saved appearance before the page paints -->
-<script>try{var p=JSON.parse(localStorage.getItem("soft-glass.appearance"))||{},d=document.documentElement;if(p.theme==="light"||p.theme==="dark")d.dataset.theme=p.theme;if(p.accent)d.dataset.accent=p.accent;if(p.motion)d.dataset.motion=p.motion;if(p.kh===false)d.classList.add("hide-kh")}catch(e){}</script>
+<script>try{var p=JSON.parse(localStorage.getItem("soft-glass.appearance"))||{},d=document.documentElement;if(p.theme==="light"||p.theme==="dark")d.dataset.theme=p.theme;if(p.accent)d.dataset.accent=p.accent;if(p.motion)d.dataset.motion=p.motion;if(p.kh===false)d.classList.add("hide-kh")}catch(e){};(function(d){try{if(sessionStorage.getItem("sg-booted"))d.classList.add("sg-booted")}catch(e){}setTimeout(function(){if(!window.sgLoader)d.classList.add("sg-nojs")},8000)})(document.documentElement)</script>
 <link rel="stylesheet" href="assets/vendor/soft-glass/vendor/fontawesome/css/fontawesome.min.css">
 <link rel="stylesheet" href="assets/vendor/soft-glass/vendor/fontawesome/css/solid.min.css">
 <link rel="stylesheet" href="assets/vendor/soft-glass/soft-glass.css">
@@ -18,6 +18,15 @@
 <script src="assets/vendor/soft-glass/soft-glass.js" defer></script>
 </head>
 <body>
+<div class="sg-screen" data-sg-loader="manual">
+  <div class="sg-screen-box" role="status">
+    <div class="sg-screen-mark"><img src="assets/icons/favicon.svg" alt=""></div>
+    <div class="sg-h3">App name</div>
+    <div class="sg-screen-line" aria-hidden="true"><span></span></div>
+    <div class="sg-small" data-sg-loader-text>Loading…</div>
+    <div class="sg-kh" lang="km">សូមរង់ចាំបន្តិច</div>
+  </div>
+</div>
 <div class="sg-app">
   <nav class="sg-side" id="nav" aria-label="Main" data-sg-nav>
     <div class="sg-brand"><span class="sg-logo"><i class="fa-solid fa-seedling" aria-hidden="true"></i></span> Growth Hub</div>
@@ -140,6 +149,22 @@
               </section>
             </div>
           </div>
+        
+          <section class="set-about" aria-labelledby="set-about-t">
+<h2 class="sg-h2" id="set-about-t">About</h2>
+<div class="sg-about" data-sg-about>
+<div class="sg-card sg-about-app"><img src="assets/icons/favicon.svg" alt=""><div>
+<div class="sg-about-name"><h3 class="sg-h3">Growth Hub</h3><span class="sg-badge accent plain">v1.3.0</span></div>
+<p>Study time, daily focus and learning paths in one place.</p><p class="sg-small">Last updated: <time datetime="2026-12-21">21 December 2026</time></p></div></div>
+<div class="sg-card"><h3 class="sg-h3">Good to know</h3>
+<ul class="sg-about-tips">
+<li><span class="sg-icon-chip"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i></span><div><strong>Time your study</strong><p>Start the timer on the Study page. It keeps counting if you close the tab.</p></div></li>
+<li><span class="sg-icon-chip"><i class="fa-solid fa-route" aria-hidden="true"></i></span><div><strong>Plan a learning path</strong><p>Start from a template or a blank page on the Path page.</p></div></li>
+<li><span class="sg-icon-chip"><i class="fa-solid fa-download" aria-hidden="true"></i></span><div><strong>Keep a copy</strong><p>Download a backup or CSV files under Data and privacy.</p></div></li>
+<li><span class="sg-icon-chip"><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i></span><div><strong>Use it offline</strong><p>After one visit it opens without internet, and your browser can install it.</p></div></li>
+</ul></div>
+</div>
+          </section>
         </section>
       </div>
     </main>

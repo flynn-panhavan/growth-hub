@@ -1,13 +1,17 @@
-/* Soft Glass v1.2 soft-glass.js: appearance (theme, accent, motion, Khmer help) saved in localStorage.
+/* Soft Glass v1.8 soft-glass.js: appearance (theme, accent, motion, Khmer help) saved in localStorage.
    Plain script, no dependencies. Window API: SGS.appearance.get() / .set({theme, accent, motion, kh}) / .reset().
    Markup hooks (all optional):
      [data-sg-theme-toggle]      button: flips light / dark (aria-pressed is true when dark)
      [data-sg-theme="system|light|dark"] button: picks the theme (aria-pressed marks the current one)
-     [data-sg-motion="full|calm"] button: picks the motion level (aria-pressed marks the current one)
+     [data-sg-motion="full|calm|reduce"] button: picks the motion level (aria-pressed marks the current one)
      [data-sg-accent="teal"]     button: picks an accent (aria-pressed marks the current one)
      [data-sg-kh-toggle]         checkbox or button: show or hide Khmer help (.sg-kh)
-     [data-sg-nav] > a|button    sidebar: the clicked item gets aria-current="page"
-     .sg-tabs > button           sliding tabs: sets data-i and aria-selected on click
+     [data-sg-nav] > a|button    sidebar: the clicked item gets aria-current="page" (not the brand link or the .sg-side-foot user card, v1.4)
+     .sg-tabs > button           sliding tabs (any number of buttons, add .sm for a compact one): sets --n, --i, data-i and aria-selected. SGS.tabs.init(root) for tabs added later (v1.5)
+     .sg-upload, .sg-upload-btn  file import (v1.6): drag and drop onto a label that holds <input class="sg-upload-input" type="file">; the file type (accept) and
+                                 size (data-sg-max="50" in MB) are checked on drop, then the input fires a normal change event.
+         SGS.upload.progress(zone, {value: 0..1, label}) shows a progress bar and locks the zone; SGS.upload.progress(zone, null) resets it.
+         SGS.upload.page(input, {title, hint}) makes the whole window a drop target with an overlay while files are dragged over it.
      .sg-select > select         dropdown: upgraded to a button + listbox (keyboard, type-ahead, groups, icons).
                                  <option data-icon="globe" data-desc="Short hint">. API: SGS.select.init(root) / .refresh(select)
    Feedback (v1.2):
@@ -21,7 +25,12 @@
      Declarative (no script): data-sg-confirm="Message" [data-sg-title, data-sg-confirm-label, data-sg-cancel-label, data-sg-tone,
          data-sg-icon, data-sg-type="DELETE", data-sg-details="one|two", data-sg-confirm-kh] on a button, link or form: the dialog
          opens first and the original click or submit runs only after OK.
-         data-sg-toast="Saved" [data-sg-toast-title, data-sg-toast-type] shows a toast after the click (after OK when it also has data-sg-confirm). */
+         data-sg-toast="Saved" [data-sg-toast-title, data-sg-toast-type] shows a toast after the click (after OK when it also has data-sg-confirm).
+   Avatars (v1.4):
+     SGS.avatar.initials(name, emailFallback) -> "SC" (two letters; "?" when both are empty).
+     SGS.avatar.render(el, {name, email, photo}) -> fills a .sg-avatar with the photo (data:image or https only) or the initials. Uses DOM text, never HTML.
+     SGS.avatar.fromFile(file, {size:192, quality:.82, maxBytes:8e6}) -> Promise<"data:image/jpeg;base64,...">: centre-crops to a square and
+         shrinks (about 10 to 20 KB), so it can be stored in a database field. Rejects with Error("type") or Error("size"). */
 (function () {
   "use strict";
   var KEY = "soft-glass.appearance", root = document.documentElement;
@@ -149,11 +158,11 @@
       list.setAttribute("data-open", ""); wrap.setAttribute("data-open", ""); btn.setAttribute("aria-expanded", "true");
       place(); setActive(cur > -1 ? cur : step(-1, 1));
       if (focusLast) setActive(step(opts.length, -1));
-      openDd = api2;
+      openDd = api2; bind(true);
     }
     function close() {
       if (openDd !== api2) return;
-      openDd = null; if (list) list.remove();
+      openDd = null; bind(false); if (list) list.remove();
       wrap.removeAttribute("data-open"); btn.setAttribute("aria-expanded", "false"); btn.removeAttribute("aria-activedescendant"); active = -1;
     }
     function choose(i) {
@@ -188,24 +197,34 @@
         }
       }
     });
-    document.addEventListener("pointerdown", function (e) {
+    function onPointerdown(e) {
       if (openDd === api2 && !api2.contains(e.target)) close();
-    });
-    document.addEventListener("mousedown", function (e) {
+    }
+    function onMousedown(e) {
       if (openDd === api2 && list && list.contains(e.target)) e.preventDefault();
-    }, true);
-    document.addEventListener("click", function (e) {
+    }
+    function onClick(e) {
       if (openDd !== api2 || !list) return;
       var d = e.target.closest && e.target.closest(".sg-opt");
       if (d && list.contains(d)) choose(opts.indexOf(d));
-    });
-    document.addEventListener("pointermove", function (e) {
+    }
+    function onPointermove(e) {
       if (openDd !== api2 || !list) return;
       var d = e.target.closest && e.target.closest(".sg-opt");
       if (d && list.contains(d) && !d.hasAttribute("aria-disabled")) { var i = opts.indexOf(d); if (i !== active) setActive(i, false); }
-    });
-    addEventListener("resize", function () { if (openDd === api2) place(); });
-    addEventListener("scroll", function (e) { if (openDd === api2 && !(list && list.contains(e.target))) place(); }, true);
+    }
+    function onResize() { if (openDd === api2) place(); }
+    function onScroll(e) { if (openDd === api2 && !(list && list.contains(e.target))) place(); }
+    // page-level listeners exist only while this list is open
+    function bind(on) {
+      var m = on ? "addEventListener" : "removeEventListener";
+      document[m]("pointerdown", onPointerdown);
+      document[m]("mousedown", onMousedown, true);
+      document[m]("click", onClick);
+      document[m]("pointermove", onPointermove);
+      window[m]("resize", onResize);
+      window[m]("scroll", onScroll, true);
+    }
     btn.addEventListener("blur", function () { setTimeout(function () { if (openDd === api2 && document.activeElement !== btn) close(); }, 0); });
 
     // keep the display right when scripts set the value or change the options
@@ -400,6 +419,41 @@
   toast.confirm = confirmDialog;
   window.SGS.toast = toast; window.SGS.confirm = confirmDialog; window.SGS.act = act; window.SGS.busy = busy;
 
+  /* v1.4 avatars */
+  function initials(name, fallback) {
+    var w = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (!w.length) w = String(fallback || "").split("@")[0].replace(/[._-]+/g, " ").trim().split(/\s+/).filter(Boolean);
+    if (!w.length) return "?";
+    return (w[0].charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : "")).toUpperCase();
+  }
+  function renderAvatar(el, o) {
+    if (!el) return; o = o || {}; el.textContent = "";
+    if (typeof o.photo === "string" && /^(data:image\/(jpeg|png|webp);base64,|https:\/\/)/.test(o.photo)) {
+      var img = document.createElement("img"); img.alt = ""; img.src = o.photo; el.appendChild(img);
+    } else el.textContent = initials(o.name, o.email);
+  }
+  function avatarFromFile(file, o) {
+    o = o || {};
+    var size = o.size || 192, quality = o.quality || 0.82, max = o.maxBytes || 8e6;
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\/(jpeg|png|webp|gif)$/.test(file.type)) return reject(new Error("type"));
+      if (file.size > max) return reject(new Error("size"));
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        try {
+          var c = document.createElement("canvas"), m = Math.min(img.width, img.height), x;
+          c.width = c.height = size; x = c.getContext("2d");
+          x.fillStyle = "#fff"; x.fillRect(0, 0, size, size); /* JPEG has no alpha */
+          x.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, size, size);
+          resolve(c.toDataURL("image/jpeg", quality));
+        } catch (e) { reject(e); } finally { URL.revokeObjectURL(url); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("type")); };
+      img.src = url;
+    });
+  }
+  window.SGS.avatar = { initials: initials, render: renderAvatar, fromFile: avatarFromFile };
+
   /* declarative hooks: data-sg-confirm and data-sg-toast */
   function cfgOf(t) {
     var d = t.dataset;
@@ -444,10 +498,24 @@
   function init() {
     apply(state);
     initSelects(document);
+    function initTabs(root) {
+      if (!root || !root.querySelectorAll) return;
+      var all = root.matches && root.matches(".sg-tabs") ? [root] : [];
+      Array.prototype.push.apply(all, root.querySelectorAll(".sg-tabs"));
+      all.forEach(function (t) {
+        var list = Array.prototype.filter.call(t.children, function (b) { return b.tagName === "BUTTON"; });
+        if (!list.length) return;
+        var i = list.findIndex(function (b) { return b.getAttribute("aria-selected") === "true"; });
+        if (i < 0) i = Math.max(0, parseInt(t.dataset.i || "0", 10) || 0);
+        t.style.setProperty("--n", list.length); t.style.setProperty("--i", i);
+      });
+    }
+    window.SGS.tabs = { init: initTabs };
+    initTabs(document);
     hookFeedback();
-    new MutationObserver(function (m) { m.forEach(function (r) { r.addedNodes.forEach(function (n) { if (n.nodeType === 1) initSelects(n.matches && n.matches(".sg-select") ? n.parentNode : n); }); }); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function (m) { m.forEach(function (r) { r.addedNodes.forEach(function (n) { if (n.nodeType === 1) { initSelects(n.matches && n.matches(".sg-select") ? n.parentNode : n); initTabs(n); } }); }); }).observe(document.body, { childList: true, subtree: true });
     document.addEventListener("click", function (e) {
-      var t = e.target.closest("[data-sg-theme-toggle],[data-sg-theme],[data-sg-motion],[data-sg-accent],[data-sg-kh-toggle],[data-sg-nav]>*,.sg-tabs>button");
+      var t = e.target.closest("[data-sg-theme-toggle],[data-sg-theme],[data-sg-motion],[data-sg-accent],[data-sg-kh-toggle],[data-sg-nav]>:not(.sg-side-foot):not(.sg-brand),.sg-tabs>button");
       if (!t) return;
       if (t.matches("[data-sg-theme-toggle]")) api.set({ theme: isDark(state) ? "light" : "dark" });
       else if (t.matches("[data-sg-theme]")) api.set({ theme: t.dataset.sgTheme });
@@ -456,7 +524,7 @@
       else if (t.matches("[data-sg-kh-toggle]") && !("checked" in t)) api.set({ kh: !state.kh });
       else if (t.matches(".sg-tabs>button")) {
         var tabs = t.parentElement, list = Array.prototype.slice.call(tabs.children);
-        tabs.dataset.i = String(list.indexOf(t));
+        tabs.dataset.i = String(list.indexOf(t)); tabs.style.setProperty("--i", list.indexOf(t)); tabs.style.setProperty("--n", list.length);
         list.forEach(function (b) { b.setAttribute("aria-selected", String(b === t)); });
       } else if (t.closest("[data-sg-nav]")) {
         t.parentElement.querySelectorAll("[aria-current]").forEach(function (n) { n.removeAttribute("aria-current"); });
@@ -469,4 +537,230 @@
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { apply(state); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+
+/* action menu: <span class="sg-pop"><button data-sg-menu="id" aria-expanded="false"> + <div class="sg-menu sg-glass" id="id" hidden> */
+(function () {
+  function shut(except) {
+    document.querySelectorAll('[data-sg-menu][aria-expanded="true"]').forEach(function (b) {
+      if (b === except) return;
+      b.setAttribute("aria-expanded", "false");
+      document.getElementById(b.dataset.sgMenu).hidden = true;
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-sg-menu]");
+    shut(b);
+    if (!b) return;
+    var m = document.getElementById(b.dataset.sgMenu), open = m.hidden;
+    m.hidden = !open;
+    b.setAttribute("aria-expanded", String(open));
+    if (open) { var f = m.querySelector("a,button"); if (f) f.focus(); }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var b = document.querySelector('[data-sg-menu][aria-expanded="true"]');
+    if (b) { shut(); b.focus(); }
+  });
+})();
+
+/* menu keyboard: arrows, Home, End move; Tab closes */
+document.addEventListener("keydown", function (e) {
+  var b = document.querySelector('[data-sg-menu][aria-expanded="true"]');
+  if (!b) return;
+  var m = document.getElementById(b.dataset.sgMenu);
+  if (!m || !m.classList.contains("sg-menu") || !(m.contains(e.target) || e.target === b)) return;
+  var items = Array.prototype.slice.call(m.querySelectorAll("a, button:not(:disabled)")), i = items.indexOf(document.activeElement), n = items.length;
+  if (e.key === "Tab") { b.focus(); b.click(); return; }
+  var to = { ArrowDown: (i + 1) % n, ArrowUp: i < 1 ? n - 1 : i - 1, Home: 0, End: n - 1 }[e.key];
+  if (to !== undefined) { e.preventDefault(); items[to].focus(); }
+});
+
+/* file import (v1.6): drag and drop for .sg-upload and .sg-upload-btn, page-wide drop, progress */
+(function () {
+  "use strict";
+  function accepts(f, acc) {
+    if (!acc) return true;
+    return acc.split(",").some(function (a) {
+      a = a.trim().toLowerCase(); if (!a) return false;
+      if (a.charAt(0) === ".") return f.name.toLowerCase().slice(-a.length) === a;
+      if (a.slice(-2) === "/*") return (f.type || "").indexOf(a.slice(0, -1)) === 0;
+      return f.type === a;
+    });
+  }
+  /* Filters dropped files by accept and data-sg-max, puts the rest into the input and fires change. */
+  function give(input, list) {
+    var max = (parseFloat(input.dataset.sgMax) || 0) * 1048576, ok = [], bad = [];
+    Array.prototype.forEach.call(list, function (f) {
+      if (!input.multiple && ok.length) return;
+      if (!accepts(f, input.accept)) bad.push(f.name + " (type not supported)");
+      else if (max && f.size > max) bad.push(f.name + " (over " + input.dataset.sgMax + " MB)");
+      else ok.push(f);
+    });
+    if (bad.length && window.SGS && SGS.toast) SGS.toast({ type: "warn", title: ok.length ? "Some files were skipped" : "Nothing was imported",
+      message: bad.slice(0, 3).join(", ") + (bad.length > 3 ? " and " + (bad.length - 3) + " more" : ""), key: "upload" });
+    if (!ok.length) return;
+    try {
+      var dt = new DataTransfer(); ok.forEach(function (f) { dt.items.add(f); });
+      input.files = dt.files; input.dispatchEvent(new Event("change", { bubbles: true }));
+    } catch (e) {}
+  }
+  var hasFiles = function (e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") >= 0; };
+  var zoneOf = function (t) { return t.closest && t.closest(".sg-upload,.sg-upload-btn"); };
+  var inputOf = function (z) { return z.querySelector('input[type="file"]'); };
+  var over = null;
+  document.addEventListener("dragover", function (e) {
+    var z = zoneOf(e.target);
+    if (!z || !hasFiles(e) || z.classList.contains("is-busy")) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = "copy";
+    if (over && over !== z) over.classList.remove("is-drag");
+    z.classList.add("is-drag"); over = z;
+  });
+  document.addEventListener("dragleave", function (e) {
+    var z = zoneOf(e.target);
+    if (z && !z.contains(e.relatedTarget)) { z.classList.remove("is-drag"); if (over === z) over = null; }
+  });
+  document.addEventListener("drop", function (e) {
+    var z = zoneOf(e.target);
+    if (!z || !hasFiles(e)) return;
+    e.preventDefault(); z.classList.remove("is-drag"); over = null;
+    var i = inputOf(z); if (i && !z.classList.contains("is-busy")) give(i, e.dataTransfer.files);
+  });
+  var upload = {
+    progress: function (zone, p) {
+      if (!zone) return;
+      var t = zone.querySelector(".sg-upload-t small"), m = zone.querySelector(".sg-meter");
+      if (!p) {
+        zone.classList.remove("is-busy"); zone.removeAttribute("aria-busy");
+        if (t && zone.dataset.sgHint != null) t.textContent = zone.dataset.sgHint;
+        return;
+      }
+      if (t && zone.dataset.sgHint == null) zone.dataset.sgHint = t.textContent;
+      zone.classList.add("is-busy"); zone.setAttribute("aria-busy", "true");
+      if (m) m.style.setProperty("--value", Math.round(Math.max(0, Math.min(1, p.value || 0)) * 100) + "%");
+      if (t && p.label) t.textContent = p.label;
+    },
+    page: function (input, o) {
+      o = o || {};
+      var box = document.createElement("div"), n = 0;
+      box.className = "sg-upload-page"; box.hidden = true; box.setAttribute("role", "status");
+      box.innerHTML = '<div class="sg-upload-page-card"><span class="sg-icon-chip"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i></span><strong></strong><span></span></div>';
+      box.querySelector("strong").textContent = o.title || "Drop files to import";
+      box.querySelector("span:last-child").textContent = o.hint || "Release anywhere on the page.";
+      document.body.appendChild(box);
+      window.addEventListener("dragenter", function (e) { if (hasFiles(e) && !zoneOf(e.target)) { n++; box.hidden = false; } else if (hasFiles(e)) { box.hidden = true; } });
+      window.addEventListener("dragleave", function (e) { if (hasFiles(e)) { n = Math.max(0, n - 1); if (!n) box.hidden = true; } });
+      window.addEventListener("dragover", function (e) { if (hasFiles(e) && !zoneOf(e.target)) e.preventDefault(); });
+      window.addEventListener("drop", function (e) {
+        n = 0; box.hidden = true;
+        if (!hasFiles(e) || zoneOf(e.target)) return;
+        e.preventDefault(); if (!document.querySelector("dialog[open]")) give(input, e.dataTransfer.files);
+      });
+      return box;
+    }
+  };
+  if (window.SGS) window.SGS.upload = upload; else window.SGS = { upload: upload };
+})();
+
+/* pause looping animations when the tab is hidden or the element is off screen */
+(function () {
+  var SEL = ".sg-float,.sg-pulse,.sg-skel,.sg-spinner";
+  function hidden() { document.documentElement.classList.toggle("sg-hidden", document.hidden); }
+  document.addEventListener("visibilitychange", hidden); hidden();
+  if (!("IntersectionObserver" in window)) return;
+  var io = new IntersectionObserver(function (list) {
+    list.forEach(function (e) { e.target.classList.toggle("sg-offscreen", !e.isIntersecting); });
+  });
+  function watch(root) {
+    if (root.matches && root.matches(SEL)) io.observe(root);
+    Array.prototype.forEach.call(root.querySelectorAll(SEL), function (n) { io.observe(n); });
+  }
+  function start() {
+    watch(document);
+    new MutationObserver(function (m) {
+      m.forEach(function (r) { r.addedNodes.forEach(function (n) { if (n.nodeType === 1) watch(n); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+
+/* page swap: SGS.swap(update) animates any DOM change; #hash links switch [data-sg-view] pages */
+(function () {
+  var root = document.documentElement, SGS = window.SGS = window.SGS || {};
+  function still() { return root.dataset.motion === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  SGS.swap = function (update, opts) {
+    root.classList.add("sg-swapped");
+    if (opts && opts.back) root.dataset.swap = "back"; else delete root.dataset.swap;
+    if (still() || !document.startViewTransition) { update(); return; }
+    document.startViewTransition(update);
+  };
+  // multi-page apps: skip the entrance animation when the browser already cross-faded the page
+  addEventListener("pagereveal", function (e) { if (e.viewTransition) root.classList.add("sg-swapped"); });
+  var current = -1, wasOpen = false;
+  function route(first) {
+    var views = Array.prototype.slice.call(document.querySelectorAll("[data-sg-view]"));
+    if (!views.length) return;
+    var id = location.hash.slice(1), next = views.findIndex(function (v) { return v.id === id; });
+    if (next < 0) { if (id && !first) return; next = 0; }   // an ordinary in-page anchor is left alone
+    var open = views[next].id === id;
+    if (next === current && open === wasOpen) return;
+    var back = next < current || (wasOpen && !open);
+    wasOpen = open;
+    function show() {
+      views.forEach(function (v, i) { v.hidden = i !== next; });
+      var box = views[next].closest(".sg-settings");
+      if (box) box.classList.toggle("is-open", open);
+      document.querySelectorAll('nav a[href^="#"]').forEach(function (a) {
+        if (a.getAttribute("href") === "#" + views[next].id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+      });
+      if (!first) {
+        scrollTo({ top: 0, behavior: "instant" });
+        var h = views[next].querySelector("h1, h2");
+        if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+      }
+    }
+    current = next;
+    if (first) show(); else SGS.swap(show, { back: back });
+  }
+  addEventListener("hashchange", function () { route(false); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { route(true); }); else route(true);
+})();
+
+/* ---------- loading screen: SGS.loader.show(text) / .hide(). Auto mode hides on window load;
+   data-sg-loader="manual" waits for hide(). ---------- */
+(function () {
+  var box = document.querySelector(".sg-screen"), ns = window.SGS = window.SGS || {};
+  window.sgLoader = true;
+  if (!box) { ns.loader = { show: function () {}, hide: function () {} }; return; }
+  var text = box.querySelector("[data-sg-loader-text]"), first = text && text.textContent, slow, gone, locked = [];
+  function lock() {
+    Array.prototype.forEach.call(document.body.children, function (el) {
+      if (el !== box && !el.inert) { el.inert = true; locked.push(el); }
+    });
+  }
+  function wait() {
+    clearTimeout(slow);
+    slow = setTimeout(function () { if (text) text.textContent = "Still loading. Please check your connection."; }, 8000);
+  }
+  function show(msg) {
+    clearTimeout(gone);
+    document.documentElement.classList.remove("sg-booted", "sg-nojs");
+    if (text) text.textContent = msg || first;
+    box.hidden = false; void box.offsetWidth; box.classList.remove("is-done");
+    lock(); wait();
+  }
+  function hide() {
+    clearTimeout(slow); clearTimeout(gone);
+    box.classList.add("is-done");
+    locked.forEach(function (el) { el.inert = false; }); locked = [];
+    gone = setTimeout(function () { box.hidden = true; }, 400);
+    try { sessionStorage.setItem("sg-booted", "1"); } catch (e) {}
+  }
+  ns.loader = { show: show, hide: hide };
+  if (getComputedStyle(box).display === "none") { box.hidden = true; return; }
+  lock(); wait();
+  if (box.getAttribute("data-sg-loader") === "manual") return;
+  if (document.readyState === "complete") { hide(); return; }
+  var cap = setTimeout(hide, 10000);
+  window.addEventListener("load", function () { clearTimeout(cap); hide(); }, { once: true });
 })();

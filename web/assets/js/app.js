@@ -101,3 +101,16 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     navigator.serviceWorker.register('sw.js').catch(() => {});
   });
 }
+
+/* Hide the loading screen once the app has started, even if start-up fails.
+   soft-glass.js is deferred, so it may not be there yet. */
+const startHub = window.hubBoot;
+window.hubBoot = u => {
+  const done = () => window.SGS && SGS.loader && SGS.loader.hide();
+  try {
+    startHub(u);
+  } finally {
+    if (window.SGS) done();
+    else document.addEventListener('DOMContentLoaded', done, { once: true });
+  }
+};
