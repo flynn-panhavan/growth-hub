@@ -18,6 +18,7 @@
 - Stricter Content-Security-Policy: no inline `<style>` blocks.
 - Database rules: unknown keys are refused and text lengths are limited.
 - Delete all data keeps your learning paths.
+- Learning Path step details: colour-coded status buttons with icons, and Estimate and Phase shown as info tiles.
 
 ### Removed
 

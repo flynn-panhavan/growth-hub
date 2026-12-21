@@ -170,3 +170,19 @@ test('the dashboard shows the open path and what is next', () => {
   assert.match(text, /Up next:/);
   a.close();
 });
+
+test('step details: status buttons set the status, and estimate and phase are shown', () => {
+  const a = start();
+  a.click('.lp-lane:nth-child(2) .lp-item:nth-child(1) .lp-card');
+  const doc = a.w.document;
+  assert.equal(doc.querySelectorAll('.lp-status button').length, 3);
+  assert.equal(doc.querySelector('.lp-status button[aria-pressed="true"]').dataset.v, 'todo');
+  const tiles = [...doc.querySelectorAll('.lp-tile')].map(
+    t => t.querySelector('dt').textContent + ': ' + t.querySelector('dd').textContent
+  );
+  assert.deepEqual(tiles, ['Estimate: 6 h', 'Phase: 2 of 7']);
+  a.click('.lp-status [data-v="done"]');
+  assert.equal(a.run('lpCur().phases[1].items[0].st'), 'done');
+  assert.equal(doc.querySelector('.lp-status button[aria-pressed="true"]').dataset.v, 'done');
+  a.close();
+});

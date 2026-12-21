@@ -4,6 +4,7 @@
                      pathCur = id of the path that is open */
 
 const LP_ST = { todo: 'To do', doing: 'In progress', done: 'Done' };
+const LP_ST_ICON = { todo: 'circle', doing: 'circle-half-stroke', done: 'check' };
 const LP_KIND = {
   topic: ['Topic', 'book-open'],
   course: ['Course', 'graduation-cap'],
@@ -355,10 +356,15 @@ function lpLane(h, n, cur) {
   const hh = h.items.reduce((s, i) => s + (+i.h || 0), 0);
   const its = h.items.filter(i => LP.fil === 'all' || i.st === LP.fil);
   const selPh = LP.sel && LP.sel.k === 'phase' && LP.sel.id === h.id;
+  const tag = isCur
+    ? '<span class="sg-badge accent">You are here</span>'
+    : fin
+      ? '<span class="sg-badge ok"><i class="fa-solid fa-check" aria-hidden="true"></i> Complete</span>'
+      : '';
   return `<li class="lp-lane${fin ? ' is-done' : ''}${isCur ? ' is-cur' : ''}${selPh ? ' is-sel' : ''}" aria-label="Phase ${n + 1}: ${esc(h.name)}">
-    <div class="lp-rail"><span class="lp-num" aria-hidden="true">${fin ? '<i class="fa-solid fa-check"></i>' : n + 1}</span>${isCur ? '<span class="sg-badge accent">You are here</span>' : fin ? '<span class="sg-badge ok">Complete</span>' : ''}</div>
-    <div class="lp-lane-h"><div><h3 class="lp-lane-t">${esc(h.name)}</h3><small>${done} of ${tot} done${hh ? ' · ' + lpFmtH(hh) + ' h' : ''}</small></div>
+    <div class="lp-lane-top"><span class="lp-phase">Phase ${n + 1}</span>${tag}
       ${LP.edit ? `<button type="button" class="sg-icon-btn" data-a="lp-selph" data-i="${h.id}" aria-label="Edit phase: ${esc(h.name)}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>` : ''}</div>
+    <div class="lp-lane-h"><h3 class="lp-lane-t">${esc(h.name)}</h3><small>${done} of ${tot} done${hh ? ' · ' + lpFmtH(hh) + ' h' : ''}</small></div>
     ${bar(pct, fin ? 'ok' : '')}
     <ol class="lp-items">${its.map(i => lpCard(i, !!LP.sel && LP.sel.k === 'item' && LP.sel.id === i.id)).join('')}</ol>
     ${its.length ? '' : `<p class="sg-small lp-none">${tot ? 'No steps match this filter.' : 'No steps yet.'}</p>`}
@@ -426,29 +432,45 @@ function lpCanvas(p) {
   return panel('lp-roadmap', 'Roadmap', body, ctr);
 }
 
-const lpMetric = (ic, label, val, unit, foot, extra) =>
-  `<div class="sg-metric"><div class="sg-metric-head"><span class="sg-icon-chip"><i class="fa-solid fa-${ic}" aria-hidden="true"></i></span><span class="sg-stat-label">${label}</span></div><div class="sg-metric-value"><b>${val}</b><span>${unit}</span></div>${extra || ''}<span class="sg-stat-foot">${foot}</span></div>`;
+const lpStat = (label, val, unit, foot) =>
+  `<div class="lp-stat"><dt>${label}</dt><dd><b>${val}</b>${unit ? `<span>${unit}</span>` : ''}</dd><dd class="lp-stat-foot">${foot}</dd></div>`;
 
 function lpHero(p) {
   const st = lpStats(p),
     dl = lpDays(p);
   let tgt = '',
-    need = '';
+    need = '',
+    tgtStat;
   if (dl != null) {
     tgt =
       dl < 0
         ? `<span class="sg-badge warn">Target date passed ${-dl} ${dl === -1 ? 'day' : 'days'} ago</span>`
         : dl === 0
           ? '<span class="sg-badge warn">Target date is today</span>'
-          : `<span class="sg-badge plain"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i> ${lpDate(p.target)} · ${dl} ${dl === 1 ? 'day' : 'days'} left</span>`;
+          : '';
     if (dl > 0 && st.hLeft > 0)
       need = `To finish by your target date, plan about ${lpFmtH(st.hLeft / Math.max(1, dl / 7))} hours a week on this path.`;
+    tgtStat = lpStat(
+      'Target date',
+      lpDate(p.target),
+      '',
+      dl > 0 ? `${dl} ${dl === 1 ? 'day' : 'days'} left` : dl === 0 ? 'Due today' : 'Past due'
+    );
+  } else {
+    tgtStat = lpStat('Target date', 'Not set', '', 'Add one in Edit roadmap');
   }
-  return `<section class="sg-card sg-hero lp-hero" aria-labelledby="lp-name">
-    <div class="lp-ring" style="--p:${st.pct}" role="img" aria-label="${st.pct}% complete"><span>${st.pct}%</span></div>
-    <div class="lp-hero-t"><span class="sg-eyebrow"><i class="fa-solid fa-route" aria-hidden="true"></i> Learning path</span>
-      <h2 class="sg-h3" id="lp-name">${esc(p.name)}</h2>${p.desc ? `<p class="sg-sub">${esc(p.desc)}</p>` : ''}
-      ${tgt ? `<div class="lp-chips">${tgt}</div>` : ''}${need ? `<p class="sg-small">${need}</p>` : ''}</div></section>`;
+  return `<section class="sg-card lp-hero" aria-labelledby="lp-name">
+    <div class="lp-hero-top">
+      <div class="lp-ring" style="--p:${st.pct}" role="img" aria-label="${st.pct}% complete"><span>${st.pct}%</span></div>
+      <div class="lp-hero-t"><span class="sg-eyebrow"><i class="fa-solid fa-route" aria-hidden="true"></i> Learning path</span>
+        <h2 class="sg-h3" id="lp-name">${esc(p.name)}</h2>${p.desc ? `<p class="sg-sub">${esc(p.desc)}</p>` : ''}
+        ${tgt ? `<div class="lp-chips">${tgt}</div>` : ''}${need ? `<p class="sg-small lp-need"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i> ${need}</p>` : ''}</div></div>
+    <dl class="lp-stats">
+      ${lpStat('Steps done', st.d, 'of ' + st.n, st.n - st.d ? st.n - st.d + ' still to go' : st.n ? 'All steps done' : 'No steps yet')}
+      ${lpStat('In progress', st.g, st.g === 1 ? 'step' : 'steps', 'Steps you have started')}
+      ${lpStat('Hours left', lpFmtH(st.hLeft), 'h', 'of ' + lpFmtH(st.hAll) + ' h planned')}
+      ${tgtStat}
+    </dl></section>`;
 }
 
 /* ---- side column: details, editors, what is next ---- */
@@ -476,13 +498,16 @@ function lpItemView(p, x) {
     `<div class="sg-panel-body lp-det">
     <div class="lp-chips"><span class="sg-badge accent"><i class="fa-solid fa-${k[1]}" aria-hidden="true"></i> ${k[0]}</span><span class="sg-small">${esc(x.h.name)}</span></div>
     <h3 class="sg-h3 lp-det-t">${esc(it.t)}</h3>
-    <div class="sg-seg" role="group" aria-label="Status">${Object.entries(LP_ST)
-      .map(
-        ([v, l]) =>
-          `<button type="button" data-a="lp-setst" data-i="${it.id}" data-v="${v}" aria-pressed="${it.st === v}">${l}</button>`
-      )
-      .join('')}</div>
-    ${it.h ? `<p class="sg-small lp-est"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> Estimate: ${lpFmtH(it.h)} h</p>` : ''}
+    <div class="lp-field"><span class="lp-lbl" id="lp-st-l">Status</span>
+      <div class="sg-seg lp-status" role="group" aria-labelledby="lp-st-l">${Object.entries(LP_ST)
+        .map(
+          ([v, l]) =>
+            `<button type="button" data-a="lp-setst" data-i="${it.id}" data-v="${v}" aria-pressed="${it.st === v}"><i class="fa-solid fa-${LP_ST_ICON[v]}" aria-hidden="true"></i> ${l}</button>`
+        )
+        .join('')}</div></div>
+    <dl class="lp-tiles">
+      <div class="lp-tile"><dt>Estimate</dt><dd>${it.h ? lpFmtH(it.h) + ' h' : 'Not set'}</dd></div>
+      <div class="lp-tile"><dt>Phase</dt><dd>${p.phases.indexOf(x.h) + 1} of ${p.phases.length}</dd></div></dl>
     ${it.url ? `<a class="sg-btn" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i> Open resource</a>` : ''}
     ${it.note ? `<p class="lp-note">${esc(it.note)}</p>` : ''}
     <div class="lp-tools"><button type="button" class="sg-btn ghost sm" data-a="lp-desel">Close</button><span class="lp-sp"></span><button type="button" class="sg-btn sm" data-a="lp-editit"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit step</button></div></div>`
@@ -589,9 +614,8 @@ function lpChooser() {
 function lpView() {
   const a = lpPaths();
   if (!a.length || LP.make) return lpChooser();
-  const p = lpCur(),
-    st = lpStats(p);
-  const head = `<div class="sg-page-head"><div><h1 class="sg-h1">Learning Path</h1><p class="sg-sub">Plan what to learn, in order. Tap the circle to change a step's status, or open a step for details.</p></div>
+  const p = lpCur();
+  const head = `<div class="sg-page-head lp-head"><div><h1 class="sg-h1">Learning Path</h1><p class="sg-sub">Plan what to learn, in order. Tap the circle to change a step's status, or open a step for details.</p></div>
     <div class="lp-actions">
       <div class="sg-select sm"><select data-lp="cur" aria-label="Choose a learning path">${lpOpts(
         a.map(x => [x.id, x.name]),
@@ -599,12 +623,7 @@ function lpView() {
       )}</select></div>
       <button type="button" class="sg-btn" data-a="lp-new"><i class="fa-solid fa-plus" aria-hidden="true"></i> New path</button>
       <button type="button" class="sg-btn${LP.edit ? ' primary' : ''}" data-a="lp-edit" aria-pressed="${LP.edit}"><i class="fa-solid fa-${LP.edit ? 'check' : 'pen-to-square'}" aria-hidden="true"></i> ${LP.edit ? 'Done editing' : 'Edit roadmap'}</button></div></div>`;
-  const metrics = `<div class="sg-stats is-even cols-4">
-    ${lpMetric('route', 'Progress', st.pct, '%', st.d + ' of ' + st.n + ' steps', bar(st.pct, st.pct === 100 ? 'ok' : ''))}
-    ${lpMetric('check', 'Steps done', st.d, 'of ' + st.n, st.n - st.d ? st.n - st.d + ' still to go' : st.n ? 'All steps done' : 'No steps yet')}
-    ${lpMetric('forward', 'In progress', st.g, st.g === 1 ? 'step' : 'steps', 'Steps you have started')}
-    ${lpMetric('hourglass-half', 'Hours left', lpFmtH(st.hLeft), 'h', 'of ' + lpFmtH(st.hAll) + ' h planned')}</div>`;
-  return `${head}${lpHero(p)}${metrics}<div class="sg-grid main-side lp-grid"><div class="sg-stack lp-main">${lpCanvas(p)}</div><div class="sg-stack">${lpSide(p)}</div></div>`;
+  return `${head}${lpHero(p)}<div class="sg-grid main-side lp-grid"><div class="sg-stack lp-main">${lpCanvas(p)}</div><div class="sg-stack">${lpSide(p)}</div></div>`;
 }
 
 /* dashboard card (script.js calls this) */
