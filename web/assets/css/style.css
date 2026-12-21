@@ -1106,7 +1106,7 @@
   align-items: start;
 }
 .set-grid .sg-row > div:first-child {
-  flex: 1;
+  flex: 1 1 200px;
   min-width: 0;
 }
 .set-grid .sg-btn,
@@ -1394,24 +1394,6 @@
   }
 }
 
-/* settings: group headers with icons */
-.set-grid .sg-group > header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 11px 16px;
-  font-size: 11.5px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.set-grid .sg-group > header i {
-  width: 14px;
-  text-align: center;
-  color: var(--accent-text);
-}
-.set-grid .sg-group.is-danger > header i {
-  color: var(--danger);
-}
 .sg-sub .sg-link {
   padding: 0;
   font: inherit;
@@ -1756,11 +1738,6 @@
   outline-offset: 2px;
 }
 
-/* About on the Settings page */
-.set-about {
-  display: grid;
-  gap: var(--page-gap);
-}
 
 @media (scripting: none) {
   .sg-screen {
@@ -1776,4 +1753,9 @@
     min-width: 40px;
     min-height: 40px;
   }
+}
+
+/* The theme hides the top bar title when a settings layout exists. This is a single-page app, so keep it on other pages. */
+body:not(:has(#settings.on)) .sg-top-title {
+  visibility: visible;
 }

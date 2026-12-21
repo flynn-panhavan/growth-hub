@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0
+
+### Changed
+
+- Settings uses the latest Soft Glass layout: a section menu with one section at a time (a list with a back button on phones).
+- Motion now has a Reduced option.
+
 ## 1.3.0
 
 ### Changed

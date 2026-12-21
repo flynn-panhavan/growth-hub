@@ -58,10 +58,20 @@
         <section id="settings" class="page">
           <div class="sg-page-head"><div><h1 class="sg-h1">Settings</h1><p class="sg-sub">Control how Growth Hub looks and works, keep your account secure and manage your data. Your name, photo and details are on the <button type="button" class="sg-link" data-a="nav" data-i="profile">Profile</button> page.</p></div></div>
 
-          <div class="sg-grid cols-2 set-grid">
-            <div class="sg-stack">
-              <section class="sg-group" aria-labelledby="set-appearance">
-                <header id="set-appearance"><i class="fa-solid fa-palette" aria-hidden="true"></i> Appearance</header>
+          <div class="sg-settings set-grid">
+            <nav class="sg-settings-nav" aria-label="Settings sections">
+              <a href="#set-appearance"><i class="fa-solid fa-palette" aria-hidden="true"></i> <span>Appearance</span></a>
+              <a href="#set-study"><i class="fa-solid fa-sliders" aria-hidden="true"></i> <span>Study and dashboard</span></a>
+              <a href="#set-account" data-cloud-only><i class="fa-solid fa-user-shield" aria-hidden="true"></i> <span>Account</span></a>
+              <a href="#set-data"><i class="fa-solid fa-database" aria-hidden="true"></i> <span>Data and privacy</span></a>
+              <a href="#set-about"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> <span>About</span></a>
+              <a href="#set-danger"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> <span>Danger zone</span></a>
+            </nav>
+            <div class="sg-settings-body">
+              <a class="sg-settings-back sg-btn ghost sm" href="#"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> All settings</a>
+              <section data-sg-view id="set-appearance" aria-labelledby="set-appearance-t">
+                <div class="sg-settings-head"><h2 id="set-appearance-t">Appearance</h2><p>How the app looks and moves.</p></div>
+                <div class="sg-group">
                 <div class="sg-row">
                   <div><strong>Theme</strong><div class="sg-small">System follows your device.</div></div>
                   <div class="sg-seg" role="group" aria-label="Theme">
@@ -84,12 +94,14 @@
                   <div class="sg-seg" role="group" aria-label="Motion">
                     <button type="button" data-sg-motion="full">Full</button>
                     <button type="button" data-sg-motion="calm">Calm</button>
+                    <button type="button" data-sg-motion="reduce">Reduced</button>
                   </div>
                 </div>
+              </div>
               </section>
-
-              <section class="sg-group" aria-labelledby="set-prefs">
-                <header id="set-prefs"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Study and dashboard</header>
+              <section data-sg-view id="set-study" hidden aria-labelledby="set-study-t">
+                <div class="sg-settings-head"><h2 id="set-study-t">Study and dashboard</h2><p>Your weekly goal and dashboard motto.</p></div>
+                <div class="sg-group">
                 <div class="sg-row">
                   <div><label for="set-goal"><strong>Weekly study goal</strong></label><div class="sg-small">Hours you aim to study each week. Shown on your dashboard and Study page.</div></div>
                   <div class="sg-select sm" style="width:min(180px,100%)">
@@ -104,20 +116,20 @@
                     <div class="motto-actions"><span class="sg-small" id="set-quote-n" aria-live="polite">0 / 140</span><span><button type="button" class="sg-btn ghost sm" data-a="quotereset">Use daily quotes</button> <button type="submit" class="sg-btn primary sm">Save motto</button></span></div>
                   </div>
                 </form>
+              </div>
               </section>
-            </div>
-
-            <div class="sg-stack">
-              <section class="sg-group" aria-labelledby="set-security" data-cloud-only>
-                <header id="set-security"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Account and security</header>
+              <section data-sg-view id="set-account" hidden aria-labelledby="set-account-t">
+                <div class="sg-settings-head"><h2 id="set-account-t">Account</h2><p>Sign-in and security.</p></div>
+                <div class="sg-group" data-cloud-only>
                 <div class="sg-row"><div><strong>Signed in as</strong><div class="sg-small set-email" id="set-email">-</div></div><span class="sg-badge plain" id="set-verified">...</span></div>
                 <div class="sg-row"><div><strong>Password</strong><div class="sg-small">We email you a link to choose a new one.</div></div><button type="button" class="sg-btn sm" data-cloud="reset"><i class="fa-solid fa-key" aria-hidden="true"></i> Reset password</button></div>
                 <div class="sg-row"><div><strong>Sign out</strong><div class="sg-small">Signs you out on this device only. Other devices stay signed in, and your data stays in your account.</div></div><button type="button" class="sg-btn danger-ghost sm" data-cloud="signout"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Sign out</button></div>
                 <div class="sg-row"><span class="sg-field-msg" id="acct-msg" role="status"></span></div>
+              </div>
               </section>
-
-              <section class="sg-group" aria-labelledby="set-data">
-                <header id="set-data"><i class="fa-solid fa-database" aria-hidden="true"></i> Data and privacy</header>
+              <section data-sg-view id="set-data" hidden aria-labelledby="set-data-t">
+                <div class="sg-settings-head"><h2 id="set-data-t">Data and privacy</h2><p>Where your data lives and how to keep a copy.</p></div>
+                <div class="sg-group">
                 <div class="sg-row">
                   <div><strong>Storage</strong><div class="sg-small" id="set-storage-t">Checking...</div></div>
                   <span class="sg-badge plain" id="set-storage-b"></span>
@@ -138,23 +150,13 @@
                   <button type="button" class="sg-btn sm" data-a="importfile"><i class="fa-solid fa-upload" aria-hidden="true"></i> Choose file</button>
                   <input type="file" id="set-file" accept="application/json,.json" hidden aria-label="Backup file">
                 </div>
+              </div>
               </section>
-
-              <section class="sg-group is-danger" aria-labelledby="set-danger">
-                <header id="set-danger"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Danger zone</header>
-                <div class="sg-row">
-                  <div><strong>Delete all data</strong><div class="sg-small">Clears study sessions and tasks. Your learning paths stay. Your account, profile and settings stay.</div></div>
-                  <button type="button" class="sg-btn sm danger-outline" data-a="wipe"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Delete data</button>
-                </div>
-              </section>
-            </div>
-          </div>
-        
-          <section class="set-about" aria-labelledby="set-about-t">
-<h2 class="sg-h2" id="set-about-t">About</h2>
-<div class="sg-about" data-sg-about>
+              <section data-sg-view id="set-about" hidden aria-labelledby="set-about-t">
+                <div class="sg-settings-head"><h2 id="set-about-t">About</h2><p>What Growth Hub is and how to use it.</p></div>
+                <div class="sg-about" data-sg-about>
 <div class="sg-card sg-about-app"><img src="assets/icons/favicon.svg" alt=""><div>
-<div class="sg-about-name"><h3 class="sg-h3">Growth Hub</h3><span class="sg-badge accent plain">v1.3.0</span></div>
+<div class="sg-about-name"><h3 class="sg-h3">Growth Hub</h3><span class="sg-badge accent plain">v1.4.0</span></div>
 <p>Study time, daily focus and learning paths in one place.</p><p class="sg-small">Last updated: <time datetime="2026-12-21">21 December 2026</time></p></div></div>
 <div class="sg-card"><h3 class="sg-h3">Good to know</h3>
 <ul class="sg-about-tips">
@@ -164,7 +166,18 @@
 <li><span class="sg-icon-chip"><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i></span><div><strong>Use it offline</strong><p>After one visit it opens without internet, and your browser can install it.</p></div></li>
 </ul></div>
 </div>
-          </section>
+              </section>
+              <section data-sg-view id="set-danger" hidden aria-labelledby="set-danger-t">
+                <div class="sg-settings-head"><h2 id="set-danger-t">Danger zone</h2><p>These actions cannot be undone.</p></div>
+                <div class="sg-group is-danger">
+                <div class="sg-row">
+                  <div><strong>Delete all data</strong><div class="sg-small">Clears study sessions and tasks. Your learning paths stay. Your account, profile and settings stay.</div></div>
+                  <button type="button" class="sg-btn sm danger-outline" data-a="wipe"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Delete data</button>
+                </div>
+              </div>
+              </section>
+            </div>
+          </div>
         </section>
       </div>
     </main>
