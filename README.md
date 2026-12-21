@@ -3,6 +3,15 @@
 A personal study dashboard with a built-in study timer. An optional Chrome extension can time sessions elsewhere and send them to the dashboard.
 
 Built for self-learners (cybersecurity, English, and similar) who want one place to see study time, daily focus and study progress.
+
+## Screenshots
+
+| Dashboard                                                                              | Learning Path                                                                      |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| ![Dashboard with daily focus, streak and weekly chart](docs/screenshots/dashboard.png) | ![Learning Path roadmap with phases and steps](docs/screenshots/learning-path.png) |
+| **Study**                                                                              | **Settings**                                                                       |
+| ![Study page with history and charts](docs/screenshots/study.png)                      | ![Settings with backup and CSV export](docs/screenshots/settings.png)              |
+
 ## Features
 
 **Dashboard (`web/`)**
