@@ -9,3 +9,7 @@ var firebaseConfig = {
   projectId: "growth-hub-880ea",
   appId: "1:236680759379:web:ae5c75615c3e0a26819ea6",
 };
+
+// The administrator account: only a signed-in account with this VERIFIED email sees the Admin page.
+// Hiding the page is not security. The same address is in database.rules.json, and the rules are what protect the data.
+var HUB_ADMIN_EMAIL = "panha.flynnman@gmail.com";

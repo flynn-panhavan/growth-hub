@@ -17,7 +17,19 @@
     }
   }
   var user = null,
-    timer = null;
+    timer = null,
+    cardAt = 0;
+  // A small summary card (name, last seen, study hours, path progress) that the administrator can list.
+  // Only for verified accounts, at most every two minutes, and a refused write never disturbs the app.
+  function card() {
+    if (!user || !user.emailVerified || !window.hubMemberCard || Date.now() - cardAt < 120000) return;
+    cardAt = Date.now();
+    try {
+      db.ref('profiles/' + user.uid)
+        .update(window.hubMemberCard())
+        .catch(function () {});
+    } catch (_) {}
+  }
 
   function txt(id, t) {
     var e = $(id);
@@ -110,6 +122,7 @@
       function (snap) {
         window.hubRemote(snap.val());
         status('synced');
+        card();
       },
       function () {
         status('error');
@@ -126,6 +139,7 @@
           function () {
             status('synced');
             if (window.hubAcked) window.hubAcked(data);
+            card();
           },
           function () {
             status('error');
@@ -176,6 +190,7 @@
           return user.reload().then(function () {
             user = auth.currentUser;
             account();
+            card();
             return user.emailVerified;
           });
         },

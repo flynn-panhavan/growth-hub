@@ -83,6 +83,44 @@
           ".validate": false
         }
       }
+    },
+    "profiles": {
+      ".read": "auth != null && auth.token.email_verified === true && auth.token.email.toLowerCase() === 'panha.flynnman@gmail.com'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true",
+        ".validate": "newData.hasChildren(['name', 'email'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+        },
+        "email": {
+          ".validate": "newData.isString() && newData.val().toLowerCase() === auth.token.email.toLowerCase()"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && (!data.exists() || data.val() === newData.val())"
+        },
+        "lastSeen": {
+          ".validate": "newData.isNumber()"
+        },
+        "hours": {
+          ".validate": "newData.isNumber()"
+        },
+        "sessions": {
+          ".validate": "newData.isNumber()"
+        },
+        "done": {
+          ".validate": "newData.isNumber()"
+        },
+        "total": {
+          ".validate": "newData.isNumber()"
+        },
+        "streak": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }

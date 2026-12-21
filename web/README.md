@@ -50,6 +50,7 @@ Setup steps: [`../docs/FIREBASE_SETUP.md`](../docs/FIREBASE_SETUP.md).
 | `assets/js/app.js`                   | Page list, `render()`, start-up, service worker registration                                     |
 | `assets/js/cloud.js`                 | Real-time sync and save status (Synced, Saving, Offline)                                         |
 | `assets/js/path.js`                  | Learning Path page: data cleaning, templates, roadmap and outline views, editors, dashboard card |
+| `assets/js/admin.js`                 | Admin page (administrator only): member list from `profiles`, CSV export, rules to publish       |
 | `assets/js/login.js`                 | Sign-in page logic                                                                               |
 | `assets/js/firebase-init.js`         | Firebase initialisation                                                                          |
 | `config/firebase-config.js`          | Your Firebase web config                                                                         |

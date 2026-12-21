@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0
+
+### Added
+
+- **Admin page** for the administrator account (`HUB_ADMIN_EMAIL` in `web/config/firebase-config.js`, verified email only): member list with search and sort, summary numbers, CSV export and the database rules to publish. Hidden from everyone else.
+- Each signed-in member keeps a small summary card at `profiles/<uid>` (name, email, last seen, study hours, path progress). New `profiles` rules in `database.rules.json`: only the administrator can read the list.
+
+### Changed
+
+- **Learning Path** redesign: one summary card instead of a banner plus tiles, cleaner roadmap columns, and a layout switch (one phase at a time, all phases, outline).
+
 ## 1.1.0
 
 ### Added

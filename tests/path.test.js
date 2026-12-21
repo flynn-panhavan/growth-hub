@@ -10,6 +10,7 @@ function start(template = 'ccna') {
   a.w.confirm = () => true; // "are you sure?" dialogs answer yes
   a.click('#nav [data-i="path"]');
   a.click(`[data-a="lp-usetpl"][data-i="${template}"]`);
+  a.click('[data-a="lp-view"][data-i="map"]'); // tests below use the side-by-side layout
   return a;
 }
 function submit(a, selector, values) {
@@ -184,5 +185,22 @@ test('step details: status buttons set the status, and estimate and phase are sh
   a.click('.lp-status [data-v="done"]');
   assert.equal(a.run('lpCur().phases[1].items[0].st'), 'done');
   assert.equal(doc.querySelector('.lp-status button[aria-pressed="true"]').dataset.v, 'done');
+  a.close();
+});
+
+test('the roadmap shows one phase at a time, and can show every phase', () => {
+  const a = boot();
+  a.click('#nav [data-i="path"]');
+  a.click('[data-a="lp-usetpl"][data-i="foundation"]');
+  const doc = a.w.document;
+  assert.equal(doc.querySelectorAll('.lp-lane').length, 1);
+  assert.ok(doc.querySelector('.lp-tab.is-on'));
+  const tabs = doc.querySelectorAll('.lp-tab[data-a="lp-ph"]');
+  assert.ok(tabs.length > 2);
+  a.click('.lp-pager .lp-go:last-child');
+  assert.match(doc.querySelector('.lp-tab.is-on .lp-tab-t').textContent, /Networking/);
+  assert.match(doc.querySelector('.lp-lane-t').textContent, /Networking/);
+  a.click('[data-a="lp-view"][data-i="map"]');
+  assert.equal(doc.querySelectorAll('.lp-lane').length, tabs.length);
   a.close();
 });

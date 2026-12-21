@@ -44,6 +44,7 @@ function chrome() {
     t.title = em || 'Account menu';
   }
   menuFill();
+  if (window.hubAdminNav) window.hubAdminNav();
 }
 window.hubMenu = () => chrome();
 
@@ -56,10 +57,12 @@ function menuFill() {
   if (!m || !S) return;
   const st = acctState(),
     em = (HUB && HUB.email) || '',
-    local = !HUB || HUB.local;
-  m.innerHTML = `<div class="acct-head">${avatar('')}<div class="acct-id"><strong>${esc(uname() || 'Your account')}</strong>${em ? `<span class="acct-mail">${esc(em)}</span>` : ''}<span class="sg-badge ${st.k === 'local' ? 'plain' : st.k}"><i class="fa-solid fa-${st.ic}" aria-hidden="true"></i> ${st.b}</span></div></div>
+    local = !HUB || HUB.local,
+    admin = !!(window.hubIsAdmin && window.hubIsAdmin());
+  m.innerHTML = `<div class="acct-head">${avatar('')}<div class="acct-id"><strong>${esc(uname() || 'Your account')}</strong>${em ? `<span class="acct-mail">${esc(em)}</span>` : ''}<span class="acct-badges"><span class="sg-badge ${st.k === 'local' ? 'plain' : st.k}"><i class="fa-solid fa-${st.ic}" aria-hidden="true"></i> ${st.b}</span>${admin ? '<span class="sg-badge accent">Administrator</span>' : ''}</span></div></div>
   <hr class="sg-menu-sep">
   <button type="button" role="menuitem" class="sg-menu-item" data-a="nav" data-i="profile"><i class="fa-solid fa-user" aria-hidden="true"></i> Profile</button>
+  ${admin ? '<button type="button" role="menuitem" class="sg-menu-item" data-a="nav" data-i="admin"><i class="fa-solid fa-user-shield" aria-hidden="true"></i> Admin</button>' : ''}
   <button type="button" role="menuitem" class="sg-menu-item" data-a="nav" data-i="settings"><i class="fa-solid fa-gear" aria-hidden="true"></i> Settings</button>
   <hr class="sg-menu-sep">
   ${

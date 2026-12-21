@@ -286,7 +286,8 @@ const lpFromTpl = t => ({
 });
 
 /* ---- state that is not saved: what is selected, which layout, edit mode ---- */
-const LP = { sel: null, edit: false, view: 'map', fil: 'all', make: false, focus: null };
+/* view: 'phase' = one phase at a time (default), 'map' = every phase side by side, 'list' = outline */
+const LP = { sel: null, edit: false, view: 'phase', ph: null, fil: 'all', make: false, focus: null };
 
 const lpPaths = () => S.paths || (S.paths = []);
 function lpCur() {
@@ -299,6 +300,16 @@ function lpFind(p, id) {
     if (i >= 0) return { h, i, it: h.items[i] };
   }
   return null;
+}
+/* the phase shown in 'one phase' view: the one picked, else the first unfinished one */
+function lpPhase(p) {
+  const h =
+    p.phases.find(x => x.id === LP.ph) ||
+    p.phases.find(x => x.items.some(i => i.st !== 'done')) ||
+    p.phases[p.phases.length - 1] ||
+    null;
+  LP.ph = h ? h.id : null; /* stay on this phase even after its last step is ticked */
+  return h;
 }
 const lpAll = p => p.phases.flatMap(h => h.items.map(i => ({ i, h })));
 function lpStats(p) {
@@ -403,6 +414,32 @@ function lpOutline(p, cur) {
   );
 }
 
+/* one phase at a time: phase tabs on top, the chosen phase below, previous and next at the bottom */
+function lpFocus(p, cur) {
+  const sh = lpPhase(p),
+    n = p.phases.indexOf(sh);
+  const tabs = p.phases
+    .map((h, k) => {
+      const tot = h.items.length,
+        d = h.items.filter(i => i.st === 'done').length,
+        fin = tot > 0 && d === tot,
+        on = h === sh;
+      return `<button type="button" class="lp-tab${on ? ' is-on' : ''}${fin ? ' is-done' : ''}${cur && cur.id === h.id ? ' is-cur' : ''}" data-a="lp-ph" data-i="${h.id}" aria-pressed="${on}">
+        <span class="lp-tab-n" aria-hidden="true">${fin ? '<i class="fa-solid fa-check"></i>' : k + 1}</span><span class="lp-tab-t">${esc(h.name)}</span><small>${d}/${tot}</small></button>`;
+    })
+    .join('');
+  const add = LP.edit
+    ? `<button type="button" class="lp-tab lp-tab-add" data-a="lp-addphase"><i class="fa-solid fa-plus" aria-hidden="true"></i><span class="lp-tab-t">Add phase</span></button>`
+    : '';
+  const go = (h, dir) =>
+    h
+      ? `<button type="button" class="sg-btn ghost sm lp-go" data-a="lp-ph" data-i="${h.id}">${dir < 0 ? '<i class="fa-solid fa-arrow-left" aria-hidden="true"></i>' : ''}<span><small>${dir < 0 ? 'Previous' : 'Next'}</small>${esc(h.name)}</span>${dir > 0 ? '<i class="fa-solid fa-arrow-right" aria-hidden="true"></i>' : ''}</button>`
+      : '<span></span>';
+  return `<div class="lp-tabs" role="group" aria-label="Phases">${tabs}${add}</div>
+    <div class="lp-focus"><ol class="lp-lanes is-focus">${lpLane(sh, n, cur)}</ol>
+    <div class="lp-pager">${go(p.phases[n - 1], -1)}${go(p.phases[n + 1], 1)}</div></div>`;
+}
+
 function lpCanvas(p) {
   const cur = p.phases.find(h => h.items.some(i => i.st !== 'done'));
   const seg = (name, key, list) =>
@@ -413,7 +450,8 @@ function lpCanvas(p) {
     ['doing', 'In progress'],
     ['done', 'Done']
   ])}${seg('Layout', 'view', [
-    ['map', 'Roadmap', 'map'],
+    ['phase', 'Phase', 'flag'],
+    ['map', 'All phases', 'map'],
     ['list', 'Outline', 'layer-group']
   ])}</div>`;
   let body;
@@ -421,6 +459,8 @@ function lpCanvas(p) {
     body = `<div class="sg-panel-body">${empty('fa-route', 'This path has no phases yet. Press Edit roadmap to add the first one.')}</div>`;
   } else if (LP.view === 'list') {
     body = lpOutline(p, cur);
+  } else if (LP.view === 'phase' && p.phases.length) {
+    body = lpFocus(p, cur);
   } else {
     const lanes =
       p.phases.map((h, n) => lpLane(h, n, cur)).join('') +
@@ -730,11 +770,13 @@ document.addEventListener('click', async e => {
     S.pathCur = np.id;
     LP.make = false;
     LP.sel = null;
-    LP.view = 'map';
+    LP.view = 'phase';
+    LP.ph = null;
     LP.fil = 'all';
     LP.edit = i === 'blank';
     if (LP.edit) {
       LP.sel = { k: 'phase', id: np.phases[0].id };
+      LP.ph = np.phases[0].id;
       LP.focus = 'lpf-pn';
     }
     save();
@@ -772,8 +814,16 @@ document.addEventListener('click', async e => {
     lpRe();
     return;
   }
+  if (a === 'lp-ph') {
+    LP.ph = i;
+    LP.sel = null;
+    lpRe();
+    return;
+  }
   if (a === 'lp-selit') {
     LP.sel = { k: 'item', id: i };
+    const fx = lpFind(p, i);
+    if (fx) LP.ph = fx.h.id;
     LP.focus = LP.edit ? 'lpf-t' : null;
     lpRe();
     lpReveal();
@@ -781,6 +831,7 @@ document.addEventListener('click', async e => {
   }
   if (a === 'lp-selph') {
     LP.sel = { k: 'phase', id: i };
+    LP.ph = i;
     LP.focus = 'lpf-pn';
     lpRe();
     lpReveal();
@@ -813,6 +864,7 @@ document.addEventListener('click', async e => {
     const it = { id: lpId(), t: 'New step', kind: 'topic', st: 'todo', h: 0, url: '', note: '' };
     h.items.push(it);
     LP.edit = true;
+    LP.ph = h.id;
     LP.sel = { k: 'item', id: it.id };
     LP.focus = 'lpf-t';
     save();
@@ -827,6 +879,7 @@ document.addEventListener('click', async e => {
     p.phases.push(h);
     LP.edit = true;
     LP.sel = { k: 'phase', id: h.id };
+    LP.ph = h.id;
     LP.focus = 'lpf-pn';
     save();
     lpRe();
@@ -944,6 +997,7 @@ document.addEventListener('change', e => {
   if (!lpPaths().some(x => x.id === t.value)) return;
   S.pathCur = t.value;
   LP.sel = null;
+  LP.ph = null;
   LP.fil = 'all';
   save();
   lpRe();

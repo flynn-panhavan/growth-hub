@@ -3,7 +3,6 @@
 A personal study dashboard with a built-in study timer. An optional Chrome extension can time sessions elsewhere and send them to the dashboard.
 
 Built for self-learners (cybersecurity, English, and similar) who want one place to see study time, daily focus and study progress.
-
 ## Features
 
 **Dashboard (`web/`)**
