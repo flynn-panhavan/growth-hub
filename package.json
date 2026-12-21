@@ -1,0 +1,21 @@
+{
+  "name": "growth-hub",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Personal study dashboard: study tracker, learning paths, daily focus.",
+  "scripts": {
+    "serve": "python3 scripts/dev-server.py 8000",
+    "format": "prettier --write \"web/assets/js/*.js\" web/assets/css/style.css \"tests/**/*.js\" \"*.json\"",
+    "format:check": "prettier --check \"web/assets/js/*.js\" web/assets/css/style.css \"tests/**/*.js\"",
+    "lint": "eslint web/assets/js tests",
+    "test": "node --test --test-force-exit \"tests/*.test.js\"",
+    "check": "npm run format:check && npm run lint && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "jsdom": "^31.3.0",
+    "prettier": "^3.10.3"
+  }
+}

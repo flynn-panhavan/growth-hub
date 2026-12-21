@@ -3,9 +3,19 @@
 (function () {
   var cfg = window.firebaseConfig || {};
   var filled = !/YOUR_/.test(JSON.stringify(cfg));
-  var H = (window.HUBFB = { state: "unconfigured", auth: null, db: null });
+  var H = (window.HUBFB = { state: 'unconfigured', auth: null, db: null });
   if (!filled) return;
-  if (!window.firebase || !firebase.auth || !firebase.database) { H.state = "offline"; return; }
-  try { firebase.initializeApp(cfg); H.auth = firebase.auth(); H.db = firebase.database(); H.state = "ok"; }
-  catch (e) { H.state = "unconfigured"; H.error = e; }
+  if (!window.firebase || !firebase.auth || !firebase.database) {
+    H.state = 'offline';
+    return;
+  }
+  try {
+    firebase.initializeApp(cfg);
+    H.auth = firebase.auth();
+    H.db = firebase.database();
+    H.state = 'ok';
+  } catch (e) {
+    H.state = 'unconfigured';
+    H.error = e;
+  }
 })();

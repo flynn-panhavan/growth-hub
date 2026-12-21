@@ -1,0 +1,4 @@
+node_modules
+web/assets/vendor
+web/config
+package-lock.json

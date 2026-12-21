@@ -1,160 +1,85 @@
-/* Growth Hub — built-in study timer (persisted by timestamps in localStorage). */
-(function (global) {
-  'use strict';
+/* Built-in study timer: counts by timestamps, so it keeps going if the tab is closed. */
 
-  const GH = global.GH;
-  const { $, esc, SOURCES, SRC_ICON, panel } = GH;
-
-  let currentTimer = null;
-
-  const timerKey = () => GH.key + ':timer';
-
-  function loadTimer() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(timerKey()));
-      currentTimer =
-        saved && +saved.startedAt && SOURCES.includes(saved.src)
-          ? {
-              src: saved.src,
-              note: String(saved.note || '').slice(0, 200),
-              startedAt: +saved.startedAt,
-              acc: Math.max(0, +saved.acc || 0),
-              since: +saved.since || 0,
-            }
-          : null;
-    } catch (_) {
-      currentTimer = null;
+/* ---- built-in study timer: counts by timestamps, so it keeps going if the tab is closed. Kept on this device; the saved session syncs like any other. ---- */
+let T = null;
+const tKey = () => KEY + ':timer';
+function tLoad() {
+  try {
+    const t = JSON.parse(localStorage.getItem(tKey()));
+    T =
+      t && +t.startedAt && SOURCES.includes(t.src)
+        ? {
+            src: t.src,
+            note: String(t.note || '').slice(0, 200),
+            startedAt: +t.startedAt,
+            acc: Math.max(0, +t.acc || 0),
+            since: +t.since || 0
+          }
+        : null;
+  } catch (e) {
+    T = null;
+  }
+}
+function tSave() {
+  try {
+    if (T) localStorage.setItem(tKey(), JSON.stringify(T));
+    else localStorage.removeItem(tKey());
+  } catch (e) {}
+}
+const tMs = () => (T ? T.acc + (T.since ? Math.max(0, Date.now() - T.since) : 0) : 0);
+const tFmt = ms => {
+  const s = Math.floor(ms / 1000);
+  return (
+    String(Math.floor(s / 3600)).padStart(2, '0') +
+    ':' +
+    String(Math.floor((s % 3600) / 60)).padStart(2, '0') +
+    ':' +
+    String(s % 60).padStart(2, '0')
+  );
+};
+function tTick() {
+  const c = $('#timerchip'),
+    d = $('#tm-time');
+  if (c) {
+    c.hidden = !T;
+    if (T) {
+      c.classList.toggle('paused', !T.since);
+      const x = $('#timerchip-t');
+      if (x) x.textContent = tFmt(tMs());
+      const l = (T.since ? 'Timer running' : 'Timer paused') + ' on ' + T.src + '. Open Study.';
+      if (c.getAttribute('aria-label') !== l) c.setAttribute('aria-label', l);
     }
   }
-
-  function saveTimer() {
-    try {
-      if (currentTimer) localStorage.setItem(timerKey(), JSON.stringify(currentTimer));
-      else localStorage.removeItem(timerKey());
-    } catch (_) {}
+  if (d) d.textContent = tFmt(tMs());
+  if (T && T.since && !/synced #/.test(document.title)) document.title = tFmt(tMs()) + ' · Growth Hub';
+  else if (/^\d\d:\d\d:\d\d · /.test(document.title)) document.title = 'Growth Hub';
+}
+setInterval(tTick, 1000);
+window.addEventListener('storage', e => {
+  if (S && e.key === tKey()) {
+    tLoad();
+    render();
   }
-
-  function elapsedMs() {
-    if (!currentTimer) return 0;
-    return currentTimer.acc + (currentTimer.since ? Math.max(0, Date.now() - currentTimer.since) : 0);
-  }
-
-  function formatElapsed(ms) {
-    const totalSec = Math.floor(ms / 1000);
-    const hh = String(Math.floor(totalSec / 3600)).padStart(2, '0');
-    const mm = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
-    const ss = String(totalSec % 60).padStart(2, '0');
-    return `${hh}:${mm}:${ss}`;
-  }
-
-  function tick() {
-    const chip = $('#timerchip');
-    const display = $('#tm-time');
-
-    if (chip) {
-      chip.hidden = !currentTimer;
-      if (currentTimer) {
-        chip.classList.toggle('paused', !currentTimer.since);
-        const timeEl = $('#timerchip-t');
-        if (timeEl) timeEl.textContent = formatElapsed(elapsedMs());
-        const label =
-          (currentTimer.since ? 'Timer running' : 'Timer paused') +
-          ' on ' +
-          currentTimer.src +
-          '. Open Study.';
-        if (chip.getAttribute('aria-label') !== label) chip.setAttribute('aria-label', label);
-      }
-    }
-
-    if (display) display.textContent = formatElapsed(elapsedMs());
-
-    // Respect temporary "#<token>" sync confirmation title, then resume showing live timer.
-    const holdingSyncTitle = Date.now() < (GH.syncTitleUntil || 0);
-    if (!holdingSyncTitle) {
-      if (currentTimer && currentTimer.since) {
-        document.title = formatElapsed(elapsedMs()) + ' · Growth Hub';
-      } else if (/^\d\d:\d\d:\d\d · /.test(document.title) || / · synced #/.test(document.title)) {
-        document.title = 'Growth Hub';
-      }
-    }
-  }
-
-  function renderPanel() {
-    if (!currentTimer) {
-      return panel(
-        'timertitle',
-        'Study timer',
-        `<div class="sg-panel-body">
-          <div class="tm-idle">
-            <div class="sg-field">
-              <label for="tm-src">Source</label>
-              <div class="sg-select">
-                <select id="tm-src">${SOURCES.map(
-                  (src) => `<option data-icon="${SRC_ICON[src] || 'ellipsis'}">${src}</option>`
-                ).join('')}</select>
-              </div>
-            </div>
-            <button type="button" class="sg-btn primary" data-a="tstart">
-              <i class="fa-solid fa-play" aria-hidden="true"></i> Start timer
-            </button>
-          </div>
-          <p class="sg-small" style="margin:0">It keeps counting if you close this tab. Press Stop to save the session. The browser extension is optional.</p>
-        </div>`
-      );
-    }
-
-    const isRunning = !!currentTimer.since;
+});
+function timerPanel() {
+  if (!T)
     return panel(
       'timertitle',
       'Study timer',
-      `<div class="sg-panel-body tm-run">
-        <div class="tm-big sg-mono" id="tm-time" role="timer" aria-label="Elapsed time">${formatElapsed(
-          elapsedMs()
-        )}</div>
-        <div class="tm-src">
-          <span class="sg-icon-chip sm"><i class="fa-solid fa-${
-            SRC_ICON[currentTimer.src] || 'ellipsis'
-          }" aria-hidden="true"></i></span>
-          <strong>${esc(currentTimer.src)}</strong>
-          <span class="sg-badge ${isRunning ? 'ok' : 'warn'}">${isRunning ? 'Running' : 'Paused'}</span>
-        </div>
-        <input class="sg-input" id="tm-note" maxlength="200" placeholder="Notes (optional)" aria-label="Session notes" value="${esc(
-          currentTimer.note
-        )}">
-        <div class="tm-actions">
-          ${
-            isRunning
-              ? '<button type="button" class="sg-btn" data-a="tpause"><i class="fa-solid fa-pause" aria-hidden="true"></i> Pause</button>'
-              : '<button type="button" class="sg-btn" data-a="tresume"><i class="fa-solid fa-play" aria-hidden="true"></i> Resume</button>'
-          }
-          <button type="button" class="sg-btn primary" data-a="tstop"><i class="fa-solid fa-stop" aria-hidden="true"></i> Stop and save</button>
-          <button type="button" class="sg-btn ghost" data-a="tdiscard">Discard</button>
-        </div>
-      </div>`,
-      isRunning ? '<span class="sg-badge ok">Running</span>' : '<span class="sg-badge warn">Paused</span>'
+      `<div class="sg-panel-body"><div class="tm-idle"><div class="sg-field"><label for="tm-src">Source</label><div class="sg-select"><select id="tm-src">${SOURCES.map(x => `<option data-icon="${SRC_ICON[x] || 'ellipsis'}">${x}</option>`).join('')}</select></div></div>
+  <button type="button" class="sg-btn primary" data-a="tstart"><i class="fa-solid fa-play" aria-hidden="true"></i> Start timer</button></div>
+  <p class="sg-small" style="margin:0">It keeps counting if you close this tab. Press Stop to save the session. The browser extension is optional.</p></div>`
     );
-  }
-
-  setInterval(tick, 1000);
-  global.addEventListener('storage', (event) => {
-    if (GH.state && event.key === timerKey()) {
-      loadTimer();
-      GH.render();
-    }
-  });
-
-  GH.timer = {
-    key: timerKey,
-    get: () => currentTimer,
-    set: (value) => {
-      currentTimer = value;
-      saveTimer();
-    },
-    load: loadTimer,
-    save: saveTimer,
-    ms: elapsedMs,
-    fmt: formatElapsed,
-    tick,
-    panel: renderPanel,
-  };
-})(window);
+  const run = !!T.since;
+  return panel(
+    'timertitle',
+    'Study timer',
+    `<div class="sg-panel-body tm-run"><div class="tm-big sg-mono" id="tm-time" role="timer" aria-label="Elapsed time">${tFmt(tMs())}</div>
+  <div class="tm-src"><span class="sg-icon-chip sm"><i class="fa-solid fa-${SRC_ICON[T.src] || 'ellipsis'}" aria-hidden="true"></i></span><strong>${esc(T.src)}</strong><span class="sg-badge ${run ? 'ok' : 'warn'}">${run ? 'Running' : 'Paused'}</span></div>
+  <input class="sg-input" id="tm-note" maxlength="200" placeholder="Notes (optional)" aria-label="Session notes" value="${esc(T.note)}">
+  <div class="tm-actions">${run ? '<button type="button" class="sg-btn" data-a="tpause"><i class="fa-solid fa-pause" aria-hidden="true"></i> Pause</button>' : '<button type="button" class="sg-btn" data-a="tresume"><i class="fa-solid fa-play" aria-hidden="true"></i> Resume</button>'}
+  <button type="button" class="sg-btn primary" data-a="tstop"><i class="fa-solid fa-stop" aria-hidden="true"></i> Stop and save</button>
+  <button type="button" class="sg-btn ghost" data-a="tdiscard">Discard</button></div></div>`,
+    run ? '<span class="sg-badge ok">Running</span>' : '<span class="sg-badge warn">Paused</span>'
+  );
+}
