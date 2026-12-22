@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1
+
+### Fixed
+
+- Learning Path phase tabs wrap into rows: no more scrollbars or cut-off phase names.
+
 ## 1.5.0
 
 ### Added

@@ -713,46 +713,48 @@
   color: var(--text-2);
 }
 /* one phase at a time */
+/* phase tabs wrap into rows, so every phase is visible without scrolling */
 .lp-tabs {
-  display: flex;
-  gap: 4px;
-  overflow-x: auto;
-  padding: 0 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+  padding: 14px 20px;
   border-bottom: 1px solid var(--border);
 }
 .lp-tab {
-  flex: none;
   display: flex;
   align-items: center;
-  gap: 8px;
-  max-width: 230px;
-  padding: 12px 10px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   background: none;
   color: var(--muted);
   font: inherit;
   font-size: 13.5px;
   font-weight: 600;
-  white-space: nowrap;
+  line-height: 1.35;
+  text-align: left;
   cursor: pointer;
 }
 .lp-tab:hover {
   color: var(--text);
+  border-color: var(--border-strong);
 }
 .lp-tab:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: -2px;
-  border-radius: 6px;
+  outline-offset: 2px;
 }
 .lp-tab.is-on {
   color: var(--text);
-  border-bottom-color: var(--accent);
+  border-color: var(--accent);
+  background: var(--surface-2);
 }
 .lp-tab-t {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .lp-tab small {
   font-size: 12px;
@@ -993,7 +995,8 @@
     padding: 16px;
   }
   .lp-tabs {
-    padding: 0 8px;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    padding: 12px;
   }
   .lp-lanes {
     flex-direction: column;
