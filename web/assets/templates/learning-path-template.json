@@ -1,0 +1,29 @@
+{
+  "name": "My learning path",
+  "goal": "Describe what you want to be able to do at the end.",
+  "target": "2027-06-30",
+  "phases": [
+    {
+      "name": "Foundations",
+      "steps": [
+        {
+          "title": "Networking basics",
+          "type": "course",
+          "status": "todo",
+          "hours": 10,
+          "link": "https://www.netacad.com",
+          "note": "What to focus on: IP addresses and subnetting."
+        },
+        { "title": "Linux command line", "type": "lab", "hours": 8 }
+      ]
+    },
+    {
+      "name": "Practice",
+      "steps": [
+        { "title": "Build a home lab", "type": "project", "hours": 6 },
+        { "title": "Practice test", "type": "practice", "hours": 2 },
+        { "title": "Final exam", "type": "exam", "hours": 2 }
+      ]
+    }
+  ]
+}

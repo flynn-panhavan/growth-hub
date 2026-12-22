@@ -17,7 +17,7 @@ Built for self-learners (cybersecurity, English, and similar) who want one place
 **Dashboard (`web/`)**
 
 - **Daily focus:** set the one thing that matters today, plus a task list.
-- **Learning Path:** build your own roadmap with phases and steps (topics, courses, labs, projects, practice, exams), each with a status, time estimate, link and notes. Start from a template (IT foundation, Cybersecurity SOC analyst, Networking CCNA) or a blank page. Roadmap and Outline layouts, filters, progress, "you are here" marker, target date with weekly-hours hint, reorder and move steps between phases, duplicate and delete with undo.
+- **Learning Path:** build your own roadmap with phases and steps (topics, courses, labs, projects, practice, exams), each with a status, time estimate, link and notes. Start from a template (IT foundation, Cybersecurity SOC analyst, Networking CCNA) or a blank page. Roadmap and Outline layouts, filters, progress, "you are here" marker, target date with weekly-hours hint, reorder and move steps between phases, duplicate and delete with undo. Import your own path from a Markdown or JSON file (templates included).
 - **Study timer:** start, pause and stop a timer in the app. A running timer shows in the top bar on every page and keeps counting if you close the tab. The extension is optional.
 - **Insights:** your best time of day, average study per weekday and a 12-week trend.
 - **Study log:** sessions by source (TryHackMe, Hack The Box, LetsDefend, Cisco NetAcad, YouTube, English practice), with search, filter, a 7-day chart and a weekly goal.
@@ -125,7 +125,7 @@ npm run format     # format code with Prettier
 ```
 
 - **Tests** (`tests/`) start the real `index.html` and its scripts in jsdom. They cover sync merging, data cleaning, streaks, imports, every page, the Learning Path, CSV export, and consistency checks for the database rules, security headers and offline file list.
-- **Code layout:** `web/assets/js/` has one file per area (`core`, `data`, `sync`, `dash`, `study`, `timer`, `insights`, `account`, `profile`, `tracker`, `export`, `actions`, `app`, `path`). They are plain scripts that share one global scope and load in the order listed in `index.html`. `eslint.config.js` reads those files, so a misspelled shared name is caught.
+- **Code layout:** `web/assets/js/` has one file per area (`core`, `data`, `sync`, `dash`, `study`, `timer`, `insights`, `account`, `profile`, `tracker`, `export`, `actions`, `app`, `path`, `path-import`). They are plain scripts that share one global scope and load in the order listed in `index.html`. `eslint.config.js` reads those files, so a misspelled shared name is caught.
 - **Releasing:** bump `version` in `package.json` and `VERSION` in `web/sw.js` (a test checks they match), and add a line to `CHANGELOG.md`.
 
 ## Deploy
@@ -153,7 +153,7 @@ firebase deploy
 
 ## Roadmap ideas
 
-- Learning Path: link study sessions to steps, flashcards per step, share or import a single path.
+- Learning Path: link study sessions to steps, flashcards per step, share or export a single path.
 - Publish the extension to the Chrome Web Store.
 - Show per-item change times so two devices editing the same list can merge item by item.
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+### Added
+
+- **Import a learning path** from a Markdown or JSON file, or from pasted text, with a template to download for each format.
+
 ## 1.4.0
 
 ### Changed

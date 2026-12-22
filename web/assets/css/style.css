@@ -926,6 +926,18 @@
 .lp-tpl .sg-small {
   margin: 0;
 }
+.lp-imp-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lp-imp-paste summary {
+  cursor: pointer;
+}
+.lp-imp-paste textarea {
+  width: 100%;
+  margin: 8px 0;
+}
 .lp-dash {
   display: grid;
   gap: 10px;

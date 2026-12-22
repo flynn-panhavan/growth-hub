@@ -643,12 +643,13 @@ function lpChooser() {
       <button type="button" class="sg-btn primary" data-a="lp-usetpl" data-i="${t.id}">Use this template</button></article>`;
   }).join('');
   return `<div class="sg-page-head"><div><h1 class="sg-h1">Learning Path</h1>
-    <p class="sg-sub">${has ? 'Choose a starting point for your new path. You can change everything later.' : 'Build your own roadmap: phases, steps, links and time estimates. Start from a template or a blank page. You can change everything later.'}</p></div>
+    <p class="sg-sub">${has ? 'Choose a starting point for your new path. You can change everything later.' : 'Build your own roadmap: phases, steps, links and time estimates. Start from a template, a blank page or your own file. You can change everything later.'}</p></div>
     ${has ? '<button type="button" class="sg-btn ghost" data-a="lp-cancelnew">Cancel</button>' : ''}</div>
     <div class="sg-grid cols-2 lp-tpls">${cards}
       <article class="sg-card lp-tpl"><span class="sg-icon-chip lg"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></span>
         <h2 class="sg-h3">Blank path</h2><p class="sg-sub">Start from an empty page and add your own phases and steps.</p><p class="sg-small">Full control from the first step</p>
-        <button type="button" class="sg-btn" data-a="lp-usetpl" data-i="blank">Start blank</button></article></div>`;
+        <button type="button" class="sg-btn" data-a="lp-usetpl" data-i="blank">Start blank</button></article>
+      ${lpiCard()}</div>`;
 }
 
 function lpView() {
