@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.2
+
+### Changed
+
+- Learning Path steps are one line each when the panel is wide, with type and hours in aligned columns. Hover shades the whole row.
+
 ## 1.5.1
 
 ### Fixed

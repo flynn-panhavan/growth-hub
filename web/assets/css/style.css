@@ -633,7 +633,8 @@
   cursor: pointer;
   transition: background 0.15s;
 }
-.lp-card:hover {
+/* shade the whole row, circle included */
+.lp-item:hover {
   background: var(--hover);
 }
 .lp-card:focus-visible {
@@ -653,6 +654,11 @@
   gap: 6px;
   font-size: 12.5px;
   color: var(--muted);
+}
+.lp-k {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 .lp-m i {
   width: 14px;
@@ -790,6 +796,7 @@
   color: var(--accent-text);
 }
 .lp-focus {
+  container-type: inline-size;
   padding: 20px;
 }
 .lp-lanes.is-focus {
@@ -807,6 +814,27 @@
 }
 .lp-lanes.is-focus .lp-t {
   font-size: 14.5px;
+}
+/* wide panel: one line per step, with type, hours and link in aligned columns */
+@container (min-width: 600px) {
+  .lp-lanes.is-focus .lp-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+  }
+  .lp-lanes.is-focus .lp-t {
+    flex: 1;
+    min-width: 0;
+  }
+  .lp-lanes.is-focus .lp-m {
+    flex: none;
+    display: grid;
+    grid-template-columns: 92px 44px 16px;
+  }
+  .lp-lanes.is-focus .lp-hrs {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
 }
 .lp-pager {
   display: flex;

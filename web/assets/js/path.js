@@ -354,7 +354,7 @@ function lpCard(it, sel) {
   return `<li class="lp-item st-${it.st}">${lpDot(it)}
     <button type="button" class="lp-card${sel ? ' is-sel' : ''}" data-a="lp-selit" data-i="${it.id}" aria-pressed="${sel}">
       <span class="lp-t">${esc(it.t)}</span>
-      <span class="lp-m"><i class="fa-solid fa-${k[1]}" aria-hidden="true"></i>${k[0]}${it.h ? ' · ' + lpFmtH(it.h) + ' h' : ''}${it.url ? ' <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i><span class="sg-sr">Has a link</span>' : ''}</span>
+      <span class="lp-m"><span class="lp-k"><i class="fa-solid fa-${k[1]}" aria-hidden="true"></i>${k[0]}</span><span class="lp-hrs">${it.h ? lpFmtH(it.h) + ' h' : ''}</span><span class="lp-lk">${it.url ? '<i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i><span class="sg-sr">Has a link</span>' : ''}</span></span>
     </button></li>`;
 }
 
