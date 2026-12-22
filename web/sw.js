@@ -4,7 +4,7 @@
    - Theme, fonts and icons (assets/vendor, assets/icons): saved copy first, they rarely change.
    - It never touches other sites (Firebase, Google) and never touches anything except GET requests.
    Change VERSION when you deploy, so old saved copies are removed. */
-const VERSION = 'v1.5.2';
+const VERSION = 'v1.5.3';
 const CACHE = 'growth-hub-' + VERSION;
 const SHELL = [
   'index.html',
@@ -45,7 +45,7 @@ self.addEventListener('install', e => {
   e.waitUntil(
     caches
       .open(CACHE)
-      .then(c => c.addAll(SHELL))
+      .then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -80,8 +80,9 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => store(r, res))));
     return;
   }
+  /* ask the server if the file changed, so the browser's own cache cannot mix old and new files */
   e.respondWith(
-    fetch(r)
+    (r.mode === 'navigate' ? fetch(r) : fetch(r, { cache: 'no-cache' }))
       .then(res => store(r, res))
       .catch(() =>
         caches.match(r).then(hit => hit || (r.mode === 'navigate' ? caches.match('index.html') : Response.error()))

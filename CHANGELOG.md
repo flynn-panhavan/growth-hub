@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.3
+
+### Fixed
+
+- After an update, the browser cache can no longer mix old scripts with new styles.
+
 ## 1.5.2
 
 ### Changed
