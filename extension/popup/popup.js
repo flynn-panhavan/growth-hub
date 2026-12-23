@@ -300,3 +300,9 @@ $('ver').textContent = 'v' + mf.version;
 if (mf.commands && mf.commands['toggle-timer'] && chrome.commands) chrome.commands.getAll().then((l) => { const c = l.find((x) => x.name === 'toggle-timer'); $('kbd').textContent = (c && c.shortcut) || 'Not set'; }).catch(() => {});
 store.get('view').then((d) => setView(d.view)).catch(() => {});
 render();
+
+/* the theme's offline notice says changes are lost, which is not true here */
+window.addEventListener('load', () => {
+  const note = document.querySelector('.sg-offline');
+  if (note) note.textContent = 'You are offline. The timer still works.';
+});

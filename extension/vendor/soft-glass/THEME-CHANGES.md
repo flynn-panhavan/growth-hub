@@ -1,3 +1,34 @@
+# Soft Glass v1.11 changes
+
+| Change | Use |
+|---|---|
+| Content Security Policy in every starter | After editing an inline script, run `security-check.py <project> --csp <page>` and replace the tag |
+| Phone tables | `<table class="sg-table is-stack">`, `data-label` on bare values, `td.actions` for row buttons |
+| Darker sign-in card for contrast | Automatic |
+| Saved tests | `tests/store.test.js`, `tests/table_test.py`, `tests/a11y_test.py` |
+
+---
+
+# Soft Glass v1.10 changes
+
+| Change | Use |
+|---|---|
+| Home starter: plain title, Continue lesson card, compact metrics | `starter.html` |
+| Data table: search, filter, sort, paging, add, row actions, state in the URL | `starter-table.html`, `store.js` (copy both) |
+| New pages | `starter-404.html`, `starter-setup.html` (point the host's not-found setting at the first) |
+| Command menu (Ctrl+K) and offline notice | Automatic with `soft-glass.js` |
+
+---
+
+# Soft Glass v1.9 changes
+
+| Change | Use |
+|---|---|
+| Pro style: flat buttons, tighter radii, quiet shadows, smaller headings, no orbs | `<html data-style="pro">`. The starters have it; remove it for the soft look. |
+| Real-app standard: data states, tables, forms, one data module | `topics/real-app.md` |
+
+---
+
 # Soft Glass v1.8 changes
 
 | Change | Use |
@@ -17,7 +48,7 @@ Smoother, cheaper motion. No class or script API changes.
 | `sg-seg button` lists its transition properties (was `transition: all`) | No change needed. |
 | `sg-stagger` delay is capped at the 8th child | Long lists no longer wait seconds to appear. |
 | Reduced motion collapses durations to near zero instead of `animation: none` | End states still apply; loops stop. |
-| New `data-motion="reduce"` (same effect as the system setting), with a third button in `starter-settings.html` | Matches Ember Glass. |
+| New `data-motion="reduce"` (same effect as the system setting), with a third button in `starter-settings.html` | Lets users turn motion off inside the app. |
 | Page-to-page fade for multi-page apps (`@view-transition`) | Chromium only; off for reduced motion. |
 
 ---

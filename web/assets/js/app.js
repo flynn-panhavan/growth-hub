@@ -114,3 +114,9 @@ window.hubBoot = u => {
     else document.addEventListener('DOMContentLoaded', done, { once: true });
   }
 };
+
+/* the theme's offline notice says changes are lost, which is not true here */
+window.addEventListener('load', () => {
+  const note = document.querySelector('.sg-offline');
+  if (note) note.textContent = 'You are offline. Your changes are saved on this device.';
+});

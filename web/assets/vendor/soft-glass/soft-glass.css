@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SOFT GLASS  v1.8  soft-glass.css   (the look of Lotus English)
+   SOFT GLASS  v1.11  soft-glass.css   (the look of Lotus English)
    One stylesheet: fonts, tokens, accents, base, components, feedback (toasts, confirm dialogs), app shell, dashboard, auth, landing, motion.
    <html data-accent="teal|terracotta|blue|lavender" data-theme="light|dark" data-motion="calm|full">
    All attributes are optional. Default: teal accent, warm ivory (light) or warm charcoal (dark), full spring motion.
@@ -362,7 +362,7 @@ textarea.sg-input{padding:12px 14px;min-height:96px;resize:vertical}
 .sg-pitch ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
 .sg-pitch li{display:flex;align-items:center;gap:14px;font-weight:600}
 .sg-pitch li>i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 1px rgba(255,255,255,.3);flex:none}
-.sg-float-card{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);box-shadow:0 18px 40px -16px rgba(0,0,0,.4),inset 0 1px 1px rgba(255,255,255,.3);max-width:300px}
+.sg-float-card{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:18px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.26);box-shadow:0 18px 40px -16px rgba(0,0,0,.4),inset 0 1px 1px rgba(255,255,255,.3);max-width:300px}
 .sg-float-card small{display:block;font-size:12px;opacity:.9}.sg-float-card b{font-size:14px;font-weight:700}
 .sg-float-card .sg-meter{background:rgba(255,255,255,.22)}.sg-float-card .sg-meter>span{background:#fff}
 .sg-auth-main{display:grid;place-items:center;padding:clamp(20px,4vw,48px);background:radial-gradient(900px 500px at 85% -10%,rgba(var(--accent-rgb),.09),transparent 60%),radial-gradient(700px 400px at 0% 110%,rgba(var(--accent-rgb),.06),transparent 60%),var(--bg)}
@@ -708,3 +708,40 @@ button.sg-chip{cursor:pointer}button.sg-chip:hover{background:var(--hover);color
 .sg-about-tips .sg-icon-chip { width: 36px; height: 36px; flex: none; border-radius: 10px; font-size: 15px; }
 .sg-about-tips p, .sg-about-app p { margin: 2px 0 0; color: var(--muted); }
 .sg-about > .sg-card { padding: 24px; margin: 0; }
+
+/* ---------- PRO STYLE: <html data-style="pro"> calmer, denser, product-like ---------- */
+:root[data-style="pro"]{
+  --radius:10px;--radius-sm:6px;--radius-btn:8px;--radius-lg:14px;
+  --shadow-sm:0 1px 2px light-dark(rgba(0,0,0,.05),rgba(0,0,0,.35));
+  --shadow-md:0 1px 2px light-dark(rgba(0,0,0,.05),rgba(0,0,0,.35));
+  --shadow-lg:0 8px 24px -8px light-dark(rgba(0,0,0,.18),rgba(0,0,0,.6));
+  --bevel:0 0 0 0 transparent;--btn-shadow:var(--shadow-sm);
+  --accent-gradient:linear-gradient(var(--accent-fill),var(--accent-fill));
+  --accent-gradient-hover:linear-gradient(var(--accent-strong),var(--accent-strong));
+  --highlight-gradient:linear-gradient(transparent,transparent)}
+:root[data-style="pro"] body{font-size:14px}
+:root[data-style="pro"] .sg-h1{font-size:clamp(22px,2.6vw,28px);font-weight:700;letter-spacing:-.02em;line-height:1.2}
+:root[data-style="pro"] :is(.sg-h2,.sg-panel-head h2){font-weight:700}
+:root[data-style="pro"] .sg-btn{min-height:36px;font-weight:600}
+:root[data-style="pro"] .sg-btn.sm{min-height:30px}
+:root[data-style="pro"] .sg-btn.lg{min-height:44px}
+:root[data-style="pro"] :is(.sg-btn.primary,.sg-btn.danger):hover{transform:none}
+:root[data-style="pro"] .sg-card.is-hover:hover{transform:none;border-color:var(--border-strong)}
+:root[data-style="pro"] :is(.sg-orb,.sg-hero::before,.sg-card.has-orb::after){display:none}
+@media (pointer:coarse),(max-width:700px){:root[data-style="pro"] :is(.sg-btn,.sg-btn.sm){min-height:44px}}
+
+/* v1.10: native modal dialog, command list, offline notice */
+dialog.sg-modal{background:var(--surface);margin:auto}dialog.sg-modal:not([open]){display:none}dialog.sg-modal::backdrop{background:var(--scrim)}
+.sg-cmd-list{display:flex;flex-direction:column;margin-top:8px}
+.sg-offline{position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:60;max-width:460px;margin:0 auto}
+
+/* v1.11: <table class="sg-table is-stack"> shows each row as a compact block on phones; data-label names a bare value */
+@media (max-width:600px){
+  .sg-table.is-stack,.sg-table.is-stack :is(thead,tbody){display:block;width:100%}
+  .sg-table.is-stack tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 12px}
+  .sg-table.is-stack tbody tr+tr{border-top:1px solid var(--border)}
+  .sg-table.is-stack :is(th,td){display:block;width:auto;padding:0;border:0;text-align:left}
+  .sg-table.is-stack thead th:has(.sg-sr){display:none}
+  .sg-table.is-stack td:first-child{flex:1 1 100%;font-weight:700}
+  .sg-table.is-stack td[data-label]::before{content:attr(data-label) ": ";color:var(--muted)}
+  .sg-table.is-stack td.actions{margin-left:auto;white-space:nowrap}}

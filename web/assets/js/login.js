@@ -274,3 +274,9 @@
     });
   };
 })();
+
+/* the theme's offline notice says changes are lost, which is not true here */
+window.addEventListener('load', () => {
+  const note = document.querySelector('.sg-offline');
+  if (note) note.textContent = 'You are offline. Signing in needs the internet.';
+});

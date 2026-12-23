@@ -1,4 +1,4 @@
-/* Soft Glass v1.8 soft-glass.js: appearance (theme, accent, motion, Khmer help) saved in localStorage.
+/* Soft Glass v1.11 soft-glass.js: appearance (theme, accent, motion, Khmer help) saved in localStorage.
    Plain script, no dependencies. Window API: SGS.appearance.get() / .set({theme, accent, motion, kh}) / .reset().
    Markup hooks (all optional):
      [data-sg-theme-toggle]      button: flips light / dark (aria-pressed is true when dark)
@@ -763,4 +763,50 @@ document.addEventListener("keydown", function (e) {
   if (document.readyState === "complete") { hide(); return; }
   var cap = setTimeout(hide, 10000);
   window.addEventListener("load", function () { clearTimeout(cap); hide(); }, { once: true });
+})();
+
+/* v1.10: command menu (Ctrl+K or Cmd+K) built from the main nav, and an offline notice */
+(function () {
+  "use strict";
+  function start() {
+    var links = Array.prototype.slice.call(document.querySelectorAll("[data-sg-nav] a.sg-nav-b"));
+    if (links.length && window.HTMLDialogElement) {
+      var dlg = document.createElement("dialog"), input = document.createElement("input"), list = document.createElement("div"), none = document.createElement("p");
+      dlg.className = "sg-dialog sg-modal"; dlg.setAttribute("aria-label", "Go to page");
+      input.className = "sg-input"; input.type = "search"; input.placeholder = "Go to page…"; input.setAttribute("aria-label", "Search pages");
+      list.className = "sg-cmd-list"; none.className = "sg-small"; none.textContent = "No page matches."; none.hidden = true;
+      var items = links.map(function (a) {
+        var item = document.createElement("a"); item.className = "sg-menu-item"; item.href = a.getAttribute("href"); item.textContent = a.textContent.trim();
+        item.addEventListener("click", function () { dlg.close(); });
+        list.appendChild(item); return item;
+      });
+      var visible = function () { return items.filter(function (i) { return !i.hidden; }); };
+      input.addEventListener("input", function () {
+        var q = input.value.trim().toLowerCase();
+        items.forEach(function (i) { i.hidden = i.textContent.toLowerCase().indexOf(q) < 0; });
+        none.hidden = visible().length > 0;
+      });
+      dlg.addEventListener("keydown", function (e) {
+        var v = visible(), at = v.indexOf(document.activeElement);
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (v.length) v[(at + (e.key === "ArrowDown" ? 1 : at < 0 ? 0 : -1) + v.length) % v.length].focus(); }
+        else if (e.key === "Enter" && document.activeElement === input && v.length) { e.preventDefault(); v[0].click(); }
+      });
+      dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+      dlg.append(input, list, none); document.body.appendChild(dlg);
+      document.addEventListener("keydown", function (e) {
+        if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "k") return;
+        e.preventDefault();
+        if (dlg.open) { dlg.close(); return; }
+        if (document.querySelector("dialog[open]")) return;
+        input.value = ""; input.dispatchEvent(new Event("input")); dlg.showModal(); input.focus();
+      });
+    }
+    var note = document.createElement("div");
+    note.className = "sg-note warn sg-offline"; note.setAttribute("role", "status"); note.hidden = navigator.onLine;
+    note.textContent = "You are offline. Changes that need the internet will not be saved.";
+    document.body.appendChild(note);
+    window.addEventListener("offline", function () { note.hidden = false; });
+    window.addEventListener("online", function () { note.hidden = true; });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

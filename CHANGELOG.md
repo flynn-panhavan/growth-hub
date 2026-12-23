@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.0
+
+### Changed
+
+- Updated the Soft Glass theme from v1.8 to v1.11 (website and extension 1.7.0).
+- Calmer "pro" style: flat buttons, tighter corners, quieter shadows, smaller headings, no background orbs.
+
+### Added
+
+- A notice when you are offline.
+
 ## 1.5.3
 
 ### Fixed

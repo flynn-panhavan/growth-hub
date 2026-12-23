@@ -1,6 +1,6 @@
 {
   "name": "growth-hub",
-  "version": "1.5.3",
+  "version": "1.6.0",
   "private": true,
   "description": "Personal study dashboard: study tracker, learning paths, daily focus.",
   "scripts": {
